@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pong - InfoWorld</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 35px 15px;
+    font-family: Arial, sans-serif;
+    color: white;
+    text-align: center;
+    background:
+        radial-gradient(circle at 20% 20%, #17458a, transparent 35%),
+        linear-gradient(135deg, #07152f, #102c5d, #07152f);
+}
+
+h1 {
+    font-size: 38px;
+    margin-bottom: 8px;
+}
+
+h1 span {
+    color: #75adff;
+}
+
+.subtitulo {
+    color: #b9c9e5;
+    margin-bottom: 30px;
+}
+
+.panel {
+    max-width: 720px;
+    margin: auto;
+    padding: 25px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(160,195,255,.2);
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.25);
+}
+
+.info {
+    display: flex;
+    justify-content: space-around;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.info div {
+    background: rgba(255,255,255,.08);
+    padding: 12px 22px;
+    border-radius: 10px;
+}
+
+.info strong {
+    color: #75adff;
+}
+
+#pongCanvas {
+    display: block;
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    margin: auto;
+    background: #07152f;
+    border: 2px solid #438bff;
+    border-radius: 12px;
+}
+
+button {
+    border: none;
+    border-radius: 10px;
+    padding: 13px 22px;
+    margin: 12px 5px 0;
+    background: #2878e8;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4592ff;
+}
+
+.controles {
+    margin-top: 15px;
+}
+
+.controles button {
+    width: 90px;
+    font-size: 22px;
+    touch-action: none;
+}
+
+.instrucciones {
+    color: #b9c9e5;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-top: 22px;
+}
+
+.volver {
+    display: inline-block;
+    margin-top: 25px;
+    color: #9dc5ff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.volver:hover {
+    text-decoration: underline;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 <span>Pong</span></h1>
+<p class="subtitulo">Un videojuego de InfoWorld</p>
+
+<div class="panel">
+
+    <div class="info">
+        <div>Puntuación: <strong id="puntuacion">0</strong></div>
+        <div id="estadoPong">Pulsa comenzar para jugar</div>
+    </div>
+
+    <canvas id="pongCanvas" width="600" height="400"></canvas>
+
+    <button id="botonInicio">Comenzar</button>
+
+    <div class="controles">
+        <button id="moverIzquierda">⬅️</button>
+        <button id="moverDerecha">➡️</button>
+    </div>
+
+    <p class="instrucciones">
+        Usa las flechas izquierda y derecha del teclado para mover la pala.
+        En móvil, mantén pulsados los botones.
+        ¡No dejes que la bola caiga!
+    </p>
+
+</div>
+
+<a class="volver" href="index.html">← Volver a InfoWorld</a>
+
+<script>
+const canvas = document.getElementById("pongCanvas");
+const ctx = canvas.getContext("2d");
+
+const puntuacionElemento = document.getElementById("puntuacion");
+const estadoElemento = document.getElementById("estadoPong");
+const botonInicio = document.getElementById("botonInicio");
+
+let pala = {
+    x: canvas.width / 2 - 50,
+    y: canvas.height - 30,
+    ancho: 100,
+    alto: 12,
+    velocidad: 7
+};
+
+let bola = {
+    x: canvas.width / 2,
+    y: canvas.height - 60,
+    radio: 8,
+    velocidadX: 0,
+    velocidadY: 0,
+    velocidadInicial: 4,
+    velocidadMaxima: 15
+};
+
+let puntos = 0;
+let jugando = false;
+
+let teclas = {
+    izquierda: false,
+    derecha: false
+};
+
+function dibujarPala() {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(pala.x, pala.y, pala.ancho, pala.alto);
+}
+
+function dibujarBola() {
+    ctx.beginPath();
+    ctx.arc(bola.x, bola.y, bola.radio, 0, Math.PI * 2);
+    ctx.fillStyle = "#00e5ff";
+    ctx.fill();
+    ctx.closePath();
+}
+
+function dibujar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    dibujarPala();
+    dibujarBola();
+}
+
+function iniciarJuego() {
+    puntos = 0;
+    puntuacionElemento.textContent = puntos;
+
+    pala.x = canvas.width / 2 - pala.ancho / 2;
+
+    bola.x = canvas.width / 2;
+    bola.y = canvas.height - 60;
+    bola.velocidadX = 0;
+    bola.velocidadY = -bola.velocidadInicial;
+
+    jugando = true;
+    estadoElemento.textContent = "¡Juega!";
+    botonInicio.textContent = "Reiniciar";
+
+    dibujar();
+    requestAnimationFrame(actualizar);
+}
+
+function actualizar() {
+    if (!jugando) return;
+
+    if (teclas.izquierda && pala.x > 0) {
+        pala.x -= pala.velocidad;
+    }
+
+    if (teclas.derecha && pala.x + pala.ancho < canvas.width) {
+        pala.x += pala.velocidad;
+    }
+
+    bola.x += bola.velocidadX;
+    bola.y += bola.velocidadY;
+
+    // Rebote en las paredes laterales
+    if (bola.x - bola.radio <= 0 ||
+        bola.x + bola.radio >= canvas.width) {
+        bola.velocidadX *= -1;
+    }
+
+    // Rebote en la pared superior
+    if (bola.y - bola.radio <= 0) {
+        bola.velocidadY *= -1;
+    }
+
+    // Rebote con la pala
+    if (
+        bola.velocidadY > 0 &&
+        bola.y + bola.radio >= pala.y &&
+        bola.y - bola.radio <= pala.y + pala.alto &&
+        bola.x >= pala.x &&
+        bola.x <= pala.x + pala.ancho
+    ) {
+        bola.velocidadY = -Math.abs(bola.velocidadY) * 1.15;
+
+        const puntoGolpe =
+            (bola.x - (pala.x + pala.ancho / 2)) / (pala.ancho / 2);
+
+        bola.velocidadX += puntoGolpe * 1.5;
+
+        const velocidadActual = Math.sqrt(
+            bola.velocidadX ** 2 + bola.velocidadY ** 2
+        );
+
+        if (velocidadActual > bola.velocidadMaxima) {
+            const factor = bola.velocidadMaxima / velocidadActual;
+            bola.velocidadX *= factor;
+            bola.velocidadY *= factor;
+        }
+
+        puntos++;
+        puntuacionElemento.textContent = puntos;
+    }
+
+    // Fin de la partida
+    if (bola.y - bola.radio > canvas.height) {
+        terminarJuego();
+        return;
+    }
+
+    dibujar();
+    requestAnimationFrame(actualizar);
+}
+
+function terminarJuego() {
+    jugando = false;
+    estadoElemento.textContent = "Fin de la partida. Puntuación: " + puntos;
+    botonInicio.textContent = "Volver a jugar";
+    dibujar();
+}
+
+// Controles de teclado
+document.addEventListener("keydown", function(event) {
+    if (event.key === "ArrowLeft") {
+        teclas.izquierda = true;
+        event.preventDefault();
+    }
+
+    if (event.key === "ArrowRight") {
+        teclas.derecha = true;
+        event.preventDefault();
+    }
+});
+
+document.addEventListener("keyup", function(event) {
+    if (event.key === "ArrowLeft") teclas.izquierda = false;
+    if (event.key === "ArrowRight") teclas.derecha = false;
+});
+
+// Controles táctiles
+const botonIzquierda = document.getElementById("moverIzquierda");
+const botonDerecha = document.getElementById("moverDerecha");
+
+if (botonIzquierda) {
+    botonIzquierda.addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+        teclas.izquierda = true;
+    });
+
+    botonIzquierda.addEventListener("pointerup", function() {
+        teclas.izquierda = false;
+    });
+
+    botonIzquierda.addEventListener("pointerleave", function() {
+        teclas.izquierda = false;
+    });
+
+    botonIzquierda.addEventListener("pointercancel", function() {
+        teclas.izquierda = false;
+    });
+}
+
+if (botonDerecha) {
+    botonDerecha.addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+        teclas.derecha = true;
+    });
+
+    botonDerecha.addEventListener("pointerup", function() {
+        teclas.derecha = false;
+    });
+
+    botonDerecha.addEventListener("pointerleave", function() {
+        teclas.derecha = false;
+    });
+
+    botonDerecha.addEventListener("pointercancel", function() {
+        teclas.derecha = false;
+    });
+}
+
+botonInicio.addEventListener("click", iniciarJuego);
+
+dibujar();
+</script>
+
+</body>
+</html>
