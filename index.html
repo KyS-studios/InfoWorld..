@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InfoWorld</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --azul: #2878e8;
+    --azul-oscuro: #1a56b0;
+    --azul-claro: #eaf3ff;
+    --fondo: #f5f8fd;
+    --blanco: #ffffff;
+    --texto: #202c40;
+    --gris: #64748b;
+    --verde-claro: #ecfdf5;
+    --verde-borde: #a7f3d0;
+    --verde-texto: #047857;
+    --naranja-claro: #fffbeb;
+    --naranja-borde: #fde68a;
+    --naranja-texto: #b45309;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+}
+
+/* CABECERA */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 8%;
+    background: white;
+    box-shadow: 0 3px 20px rgba(30,60,100,0.07);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--azul);
+    letter-spacing: -1px;
+}
+
+nav {
+    display: flex;
+    gap: 30px;
+}
+
+nav a {
+    color: #536176;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+nav a:hover,
+nav a.activo {
+    color: var(--azul);
+}
+
+/* PAGINAS */
+.pagina {
+    display: none;
+    min-height: calc(100vh - 85px);
+    padding: 70px 8%;
+}
+
+.pagina.activa {
+    display: block;
+}
+
+/* TITULOS */
+.titulo {
+    font-size: 38px;
+    text-align: center;
+    margin-bottom: 45px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.titulo span {
+    color: var(--azul);
+}
+
+/* SOBRE NOSOTROS */
+#sobre {
+    text-align: center;
+    background: white;
+}
+
+#sobre p {
+    max-width: 780px;
+    margin: auto;
+    color: var(--gris);
+    font-size: 19px;
+    line-height: 2;
+}
+
+/* NOTICIAS */
+#noticias,
+#videojuegos {
+    background: var(--fondo);
+}
+
+.contenedor {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 28px;
+}
+
+.tarjeta {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px rgba(30,60,100,0.06);
+    border: 1px solid #edf1f7;
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.tarjeta:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 32px rgba(30,60,100,0.12);
+}
+
+.tarjeta img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display: block;
+}
+
+.contenido {
+    padding: 25px;
+}
+
+.contenido h3 {
+    color: var(--texto);
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.contenido p {
+    color: var(--gris);
+    line-height: 1.7;
+    margin-bottom: 16px;
+}
+
+.btn-leer {
+    color: var(--azul);
+    text-decoration: none;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-leer:hover {
+    text-decoration: underline;
+}
+
+/* VIDEOJUEGOS */
+.juego {
+    background: white;
+    border: 1px solid #edf1f7;
+    border-radius: 18px;
+    padding: 36px 24px;
+    text-align: center;
+    box-shadow: 0 5px 25px rgba(30,60,100,0.05);
+    transition: transform 0.25s, background 0.25s;
+}
+
+.juego:hover {
+    transform: translateY(-6px);
+    background: var(--azul-claro);
+}
+
+.icono {
+    font-size: 48px;
+    margin-bottom: 18px;
+}
+
+.juego h3 {
+    color: var(--azul);
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+.juego p {
+    color: var(--gris);
+    line-height: 1.7;
+}
+
+/* MODAL DE NOTICIA COMPLETA */
+#modal-tech {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.72);
+    z-index: 9999;
+    overflow-y: auto;
+    padding: 30px 16px;
+}
+
+#modal-tech.abierto {
+    display: block;
+}
+
+.modal-caja {
+    max-width: 860px;
+    margin: 0 auto 40px;
+    background: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.modal-cerrar {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: none;
+    background: #ffffff;
+    color: var(--texto);
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.modal-cerrar:hover {
+    background: var(--azul);
+    color: #ffffff;
+}
+
+.modal-hero {
+    position: relative;
+    height: 240px;
+    background: #0f172a;
+}
+
+.modal-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.55;
+    display: block;
+}
+
+.modal-hero-texto {
+    position: absolute;
+    bottom: 22px;
+    left: 30px;
+    right: 30px;
+    color: #ffffff;
+}
+
+.badge {
+    display: inline-block;
+    background: var(--azul);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+}
+
+.modal-hero-texto h2 {
+    font-size: 26px;
+    line-height: 1.25;
+}
+
+.modal-meta {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #e2e8f0;
+}
+
+.modal-cuerpo {
+    padding: 32px 34px 38px;
+    line-height: 1.7;
+}
+
+.intro-destacada {
+    font-size: 16px;
+    color: #334155;
+    background: var(--azul-claro);
+    border-left: 4px solid var(--azul);
+    padding: 16px 20px;
+    border-radius: 0 12px 12px 0;
+    margin-bottom: 28px;
+}
+
+.modal-subtitulo {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--texto);
+    margin: 26px 0 16px;
+}
+
+.tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.tech-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.tech-card:hover {
+    border-color: var(--azul);
+    background: #ffffff;
+}
+
+.tech-icono {
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.tech-card h4 {
+    color: var(--azul);
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.tech-card p {
+    color: var(--gris);
+    font-size: 13.5px;
+    line-height: 1.55;
+}
+
+.comparativa {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.caja-verde {
+    background: var(--verde-claro);
+    border: 1px solid var(--verde-borde);
+    border-radius: 14px;
+    padding: 18px 20px;
+}
+
+.caja-verde h4 {
+    color: var(--verde-texto);
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.caja-naranja {
+    background: var(--naranja-claro);
+    border: 1px solid var(--naranja-borde);
+    border-radius: 14px;
+    padding: 18px 20px;
+}
+
+.caja-naranja h4 {
+    color: var(--naranja-texto);
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+.caja-verde p,
+.caja-naranja p {
+    color: #334155;
+    font-size: 14.5px;
+    line-height: 1.65;
+}
+
+.caja-espana {
+    background: linear-gradient(135deg, #2878e8, #1a56b0);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 22px 24px;
+}
+
+.caja-espana h4 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.caja-espana p {
+    color: #e6f0ff;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* PIE DE PAGINA */
+footer {
+    text-align: center;
+    padding: 28px;
+    color: #8491a5;
+    background: white;
+    border-top: 1px solid #e8edf5;
+    font-size: 14px;
+}
+
+/* MOVILES */
+@media (max-width: 650px) {
+    header {
+        flex-direction: column;
+        gap: 16px;
+        padding: 18px 5%;
+    }
+    .pagina {
+        padding: 50px 6%;
+    }
+    .titulo {
+        font-size: 30px;
+    }
+    .modal-hero {
+        height: 200px;
+    }
+    .modal-hero-texto {
+        left: 20px;
+        right: 20px;
+    }
+    .modal-hero-texto h2 {
+        font-size: 20px;
+    }
+    .modal-cuerpo {
+        padding: 22px 18px 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- CABECERA -->
+<header>
+    <div class="logo">InfoWorld.</div>
+
+    <nav>
+        <a class="activo" data-pagina="sobre">Sobre nosotros</a>
+        <a data-pagina="noticias">Noticias</a>
+        <a data-pagina="videojuegos">Videojuegos</a>
+    </nav>
+</header>
+
+<!-- SOBRE NOSOTROS -->
+<section id="sobre" class="pagina activa">
+    <h2 class="titulo">Sobre <span>Nosotros</span></h2>
+    <p>
+        Solo somos dos estudiantes de segundo de la ESO a los que nos apasiona la tecnología.
+        Nuestro objetivo es compartir información y compartir juegos que hemos creado nosotros mismos para que la gente apasionada pueda disfrutar jugando nuestros juegos tanto como nosotros hemos disfrutado haciéndolos.
+        Aquí encontrarás noticias y contenido variado.
+    </p>
+</section>
+
+<!-- NOTICIAS -->
+<section id="noticias" class="pagina">
+    <h2 class="titulo">Últimas <span>Noticias</span></h2>
+
+    <div class="contenedor">
+        <article class="tarjeta">
+            <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600" alt="Torneo de videojuegos">
+            <div class="contenido">
+                <h3>El mundo de los esports</h3>
+                <p>
+                    Los deportes electrónicos siguen creciendo y cada vez reúnen a más jugadores y espectadores.
+                </p>
+                <a class="btn-leer" href="#" onclick="return false">Leer más →</a>
+            </div>
+        </article>
+
+        <article class="tarjeta">
+            <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=600" alt="Equipo gaming">
+            <div class="contenido">
+                <h3>Nuevas tecnologías</h3>
+                <p>
+                    Los avances tecnológicos están cambiando la forma en la que disfrutamos de los videojuegos.
+                </p>
+                <a class="btn-leer" id="abrir-tech" href="#">Leer más →</a>
+            </div>
+        </article>
+
+        <article class="tarjeta">
+            <img src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=600" alt="Mandos y videojuegos">
+            <div class="contenido">
+                <h3>El futuro del gaming</h3>
+                <p>
+                    Nuevas experiencias, mundos virtuales y formas diferentes de jugar nos esperan.
+                </p>
+                <a class="btn-leer" href="#" onclick="return false">Leer más →</a>
+            </div>
+        </article>
+    </div>
+</section>
+
+<!-- VIDEOJUEGOS -->
+<section id="videojuegos" class="pagina">
+    <h2 class="titulo">Nuestros <span>Videojuegos</span></h2>
+
+    <div class="contenedor">
+        <div class="juego">
+            <div class="icono">🎮</div>
+            <h3>Acción</h3>
+            <p>Juegos llenos de aventuras, combates y desafíos.</p>
+        </div>
+
+        <div class="juego">
+            <div class="icono">🏎️</div>
+            <h3>Carreras</h3>
+            <p>Velocidad, competición y emoción sobre cuatro ruedas.</p>
+        </div>
+
+        <div class="juego">
+            <div class="icono">⚔️</div>
+            <h3>Aventura</h3>
+            <p>Explora mundos increíbles y descubre historias fascinantes.</p>
+        </div>
+
+        <div class="juego">
+            <div class="icono">🧠</div>
+            <h3>Estrategia</h3>
+            <p>Utiliza tu inteligencia y planificación para superar cada desafío.</p>
+        </div>
+    </div>
+</section>
+
+<!-- VENTANA MODAL: NUEVAS TECNOLOGIAS -->
+<div id="modal-tech">
+    <div class="modal-caja">
+        <button class="modal-cerrar" id="cerrar-tech" aria-label="Cerrar">×</button>
+
+        <div class="modal-hero">
+            <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=1200" alt="Nuevas tecnologías">
+            <div class="modal-hero-texto">
+                <span class="badge">Tecnología</span>
+                <h2>Nuevas tecnologías: qué son y cuáles están marcando el presente</h2>
+                <div class="modal-meta">Por el equipo de InfoWorld • Lectura de 3 min</div>
+            </div>
+        </div>
+
+        <div class="modal-cuerpo">
+            <p class="intro-destacada">
+                Las nuevas tecnologías agrupan las herramientas, sistemas y procesos digitales más recientes que transforman la forma en que trabajamos, nos comunicamos y producimos. Más allá de una moda pasajera, hoy son el motor que redefine tanto la economía como nuestra rutina diaria.
+            </p>
+
+            <h3 class="modal-subtitulo">🚀 Las tecnologías que lideran el cambio</h3>
+
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <div class="tech-icono">🤖</div>
+                    <h4>Inteligencia artificial (IA) y agentes</h4>
+                    <p>Sistemas capaces de analizar grandes volúmenes de datos, generar contenido y automatizar decisiones en sectores como la salud, el transporte, el desarrollo de software o la atención al cliente.</p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">📡</div>
+                    <h4>Conectividad de alta velocidad (5G y avance hacia el 6G)</h4>
+                    <p>Redes con mayor capacidad y mínima latencia, imprescindibles para el teletrabajo fluido, la conducción conectada y la industria automatizada.</p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">🌐</div>
+                    <h4>Internet de las cosas (IoT)</h4>
+                    <p>Objetos cotidianos, maquinaria y sensores conectados entre sí que optimizan el consumo energético en hogares, fábricas y ciudades inteligentes.</p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">⚛️</div>
+                    <h4>Computación cuántica</h4>
+                    <p>Una nueva generación de procesamiento basada en cúbits, diseñada para resolver cálculos complejos —como el diseño de nuevos materiales o fármacos— que desbordan a los ordenadores tradicionales.</p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">🔗</div>
+                    <h4>Blockchain y activos digitales</h4>
+                    <p>Registros descentralizados que aportan trazabilidad, seguridad en transacciones y contratos inteligentes sin necesidad de intermediarios.</p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">🥽</div>
+                    <h4>Realidad extendida (AR/VR) y robótica</h4>
+                    <p>Tecnologías que combinan entornos físicos y virtuales para la formación, la cirugía asistida, el entretenimiento y la automatización de tareas físicas.</p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">🛡️</div>
+                    <h4>Ciberseguridad avanzada</h4>
+                    <p>Soluciones centradas en proteger identidades, datos en la nube e infraestructuras críticas frente a amenazas cada vez más sofisticadas.</p>
+                </div>
+            </div>
+
+            <h3 class="modal-subtitulo">⚖️ Oportunidades frente a retos reales</h3>
+
+            <div class="comparativa">
+                <div class="caja-verde">
+                    <h4>✨ Oportunidades</h4>
+                    <p>El despliegue de estas innovaciones aporta ventajas evidentes: mayor productividad, acceso inmediato a servicios y formación a distancia, y herramientas clave para impulsar la transición ecológica.</p>
+                </div>
+
+                <div class="caja-naranja">
+                    <h4>⚠️ Retos reales</h4>
+                    <p>Sin embargo, su adopción exige gestionar desafíos importantes como la protección de la privacidad, el control de los sesgos algorítmicos, el alto consumo energético de los centros de datos, la brecha digital y la necesidad de recualificación profesional.</p>
+                </div>
+            </div>
+
+            <div class="caja-espana">
+                <h4>🇪🇸 El impulso digital en España</h4>
+                <p>Para empresas, autónomos y administraciones en España, incorporar estas herramientas ya no es opcional para mantener la competitividad. El ecosistema actual cuenta con líneas de apoyo a la digitalización y la I+D —como fondos europeos o convocatorias del CDTI—, siempre acompañadas de un marco exigente en materia de ciberseguridad y protección de datos.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PIE DE PAGINA -->
+<footer>
+    © 2026 InfoWorld. Todos los derechos reservados.
+</footer>
+
+<script>
+document.querySelectorAll('nav a').forEach(enlace => {
+    enlace.addEventListener('click', function() {
+        document.querySelectorAll('.pagina').forEach(p => p.classList.remove('activa'));
+        document.getElementById(this.dataset.pagina).classList.add('activa');
+
+        document.querySelectorAll('nav a').forEach(a => a.classList.remove('activo'));
+        this.classList.add('activo');
+    });
+});
+
+const modalTech = document.getElementById('modal-tech');
+document.getElementById('abrir-tech').addEventListener('click', function(e) {
+    e.preventDefault();
+    modalTech.classList.add('abierto');
+});
+
+document.getElementById('cerrar-tech').addEventListener('click', function() {
+    modalTech.classList.remove('abierto');
+});
+
+modalTech.addEventListener('click', function(e) {
+    if (e.target === modalTech) {
+        modalTech.classList.remove('abierto');
+    }
+});
+</script>
+
+</body>
+</html>
