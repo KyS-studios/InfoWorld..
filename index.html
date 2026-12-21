@@ -30,8 +30,12 @@
 
 body {
     font-family: 'Segoe UI', Arial, sans-serif;
-    background: var(--fondo);
-    color: var(--texto);
+    background:
+        radial-gradient(circle at 15% 20%, rgba(68, 139, 255, .28), transparent 28%),
+        radial-gradient(circle at 85% 75%, rgba(112, 80, 255, .25), transparent 30%),
+        linear-gradient(135deg, #07152f 0%, #102c5d 52%, #07152f 100%);
+    background-attachment: fixed;
+    color: #ffffff;
 }
 
 /* CABECERA */
@@ -413,8 +417,9 @@ nav a.activo {
     color: #e6f0ff;
     font-size: 15px;
     line-height: 1.7;
-}  
-    /* PIE DE PAGINA */
+}
+
+/* PIE DE PAGINA */
 footer {
     text-align: center;
     padding: 28px;
@@ -499,6 +504,17 @@ footer {
     margin: 0 auto 42px;
 }
 
+.creditos-creadores {
+    color: #9fb8df;
+    font-size: 15px;
+    letter-spacing: .3px;
+    margin: -22px auto 34px;
+}
+
+.creditos-creadores strong {
+    color: #ffffff;
+}
+
 .opciones-titulo {
     color: #e5efff;
     font-size: 15px;
@@ -530,7 +546,8 @@ footer {
     font: inherit;
 }
 
-.opcion-gaming:hover, .opcion-gaming:focus-visible {
+.opcion-gaming:hover,
+.opcion-gaming:focus-visible {
     transform: translateY(-9px) scale(1.02);
     border-color: #9ac5ff;
     box-shadow: 0 27px 65px rgba(0,0,0,.35), 0 0 28px rgba(75,145,255,.2);
@@ -567,7 +584,8 @@ footer {
     animation: flotarMando 3.2s ease-in-out infinite;
 }
 
-.mando::before, .mando::after {
+.mando::before,
+.mando::after {
     content: "";
     position: absolute;
     top: 27px;
@@ -598,7 +616,8 @@ footer {
     height: 28px;
 }
 
-.cruz::before, .cruz::after {
+.cruz::before,
+.cruz::after {
     content: "";
     position: absolute;
     background: #536b91;
@@ -742,7 +761,9 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #bienvenida *, #bienvenida *::before, #bienvenida *::after {
+    #bienvenida *,
+    #bienvenida *::before,
+    #bienvenida *::after {
         animation: none !important;
         transition: none !important;
     }
@@ -752,13 +773,16 @@ footer {
     #bienvenida {
         padding: 55px 6%;
     }
+
     .bienvenida-titulo {
         letter-spacing: -1.5px;
     }
+
     .decoracion.uno {
         left: 4%;
         top: 8%;
     }
+
     .decoracion.dos {
         right: 4%;
         top: 12%;
@@ -772,25 +796,69 @@ footer {
         gap: 16px;
         padding: 18px 5%;
     }
+
     .pagina {
         padding: 50px 6%;
     }
+
     .titulo {
         font-size: 30px;
     }
+
     .modal-hero {
         height: 200px;
     }
+
     .modal-hero-texto {
         left: 20px;
         right: 20px;
     }
+
     .modal-hero-texto h2 {
         font-size: 20px;
     }
+
     .modal-cuerpo {
         padding: 22px 18px 28px;
     }
+}
+
+/* FONDO UNIFICADO EN TODA LA WEB, TAMBIÉN EN GAMING */
+header {
+    background: rgba(7, 21, 47, .88);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 3px 20px rgba(0,0,0,.18);
+    border-bottom: 1px solid rgba(160,195,255,.14);
+}
+
+nav a {
+    color: #c1d1ec;
+}
+
+nav a:hover,
+nav a.activo {
+    color: #75adff;
+}
+
+.pagina,
+#sobre,
+#noticias,
+#videojuegos {
+    background: transparent;
+}
+
+.titulo {
+    color: #ffffff;
+}
+
+#sobre p {
+    color: #c1d1ec;
+}
+
+footer {
+    color: #aebfdd;
+    background: rgba(7, 21, 47, .72);
+    border-top: 1px solid rgba(160,195,255,.14);
 }
 </style>
 </head>
@@ -808,30 +876,53 @@ footer {
 
     <div class="bienvenida-contenido">
         <div class="bienvenida-etiqueta">Tu espacio digital</div>
-        <h1 class="bienvenida-titulo">Bienvenido a <span>InfoWorld</span></h1>
+
+        <h1 class="bienvenida-titulo">
+            Bienvenido a <span>InfoWorld</span>
+        </h1>
+
         <p class="bienvenida-descripcion">
             Tecnología, creatividad y nuevas experiencias.
             Un mundo de ideas creado para quienes disfrutan descubriendo y jugando.
         </p>
 
+        <p class="creditos-creadores">
+            Creado por <strong>Kevin Pereira</strong> y <strong>Saul Porras</strong>
+        </p>
+
         <div class="opciones-titulo">¿Qué quieres ver hoy?</div>
+
         <div class="opciones-bienvenida">
             <button class="opcion-gaming" id="entrar-gaming" type="button">
                 <div class="gaming-dibujo" aria-hidden="true">
-                    <div class="mando"><div class="cruz"></div></div>
+                    <div class="mando">
+                        <div class="cruz"></div>
+                    </div>
                 </div>
+
                 <h3>Gaming</h3>
-                <p>Descubre nuestras noticias, videojuegos y proyectos.</p>
-                <span class="disponible">Disponible ahora · Entrar</span>
+
+                <p>
+                    Descubre nuestras noticias, videojuegos y proyectos.
+                </p>
+
+                <span class="disponible">
+                    Disponible ahora · Entrar
+                </span>
             </button>
         </div>
-        <p class="proximamente">Más secciones llegarán próximamente. Estamos preparando algo nuevo.</p>
+
+        <p class="proximamente">
+            Más secciones llegarán próximamente.
+            Estamos preparando algo nuevo.
+        </p>
     </div>
 </section>
 
 
 <!-- CABECERA -->
 <div id="contenido-sitio" style="display: none;">
+
 <header>
     <div class="logo">InfoWorld.</div>
 
@@ -842,9 +933,13 @@ footer {
     </nav>
 </header>
 
+
 <!-- SOBRE NOSOTROS -->
 <section id="sobre" class="pagina activa">
-    <h2 class="titulo">Sobre <span>Nosotros</span></h2>
+    <h2 class="titulo">
+        Sobre <span>Nosotros</span>
+    </h2>
+
     <p>
         Solo somos dos estudiantes de segundo de la ESO a los que nos apasiona la tecnología.
         Nuestro objetivo es compartir información y compartir juegos que hemos creado nosotros mismos para que la gente apasionada pueda disfrutar jugando nuestros juegos tanto como nosotros hemos disfrutado haciéndolos.
@@ -852,204 +947,370 @@ footer {
     </p>
 </section>
 
+
 <!-- NOTICIAS -->
 <section id="noticias" class="pagina">
-    <h2 class="titulo">Últimas <span>Noticias</span></h2>
+
+    <h2 class="titulo">
+        Últimas <span>Noticias</span>
+    </h2>
 
     <div class="contenedor">
+
         <article class="tarjeta">
-            <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600" alt="Torneo de videojuegos">
+            <img
+                src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600"
+                alt="Torneo de videojuegos"
+            >
+
             <div class="contenido">
                 <h3>El mundo de los esports</h3>
+
                 <p>
                     Los deportes electrónicos siguen creciendo y cada vez reúnen a más jugadores y espectadores.
                 </p>
-                <a class="btn-leer" href="#" onclick="return false">Leer más →</a>
+
+                <a class="btn-leer" href="#" onclick="return false">
+                    Leer más →
+                </a>
             </div>
         </article>
 
+
         <article class="tarjeta">
-            <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=600" alt="Equipo gaming">
+            <img
+                src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=600"
+                alt="Equipo gaming"
+            >
+
             <div class="contenido">
                 <h3>Nuevas tecnologías</h3>
+
                 <p>
                     Los avances tecnológicos están cambiando la forma en la que disfrutamos de los videojuegos.
                 </p>
-                <a class="btn-leer" id="abrir-tech" href="#">Leer más →</a>
+
+                <a class="btn-leer" id="abrir-tech" href="#">
+                    Leer más →
+                </a>
             </div>
         </article>
 
+
         <article class="tarjeta">
-            <img src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=600" alt="Mandos y videojuegos">
+            <img
+                src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=600"
+                alt="Mandos y videojuegos"
+            >
+
             <div class="contenido">
                 <h3>El futuro del gaming</h3>
+
                 <p>
                     Nuevas experiencias, mundos virtuales y formas diferentes de jugar nos esperan.
                 </p>
-                <a class="btn-leer" href="#" onclick="return false">Leer más →</a>
+
+                <a class="btn-leer" href="#" onclick="return false">
+                    Leer más →
+                </a>
             </div>
         </article>
+
     </div>
 </section>
 
+
 <!-- VIDEOJUEGOS -->
 <section id="videojuegos" class="pagina">
-    <h2 class="titulo">Nuestros <span>Videojuegos</span></h2>
+
+    <h2 class="titulo">
+        Nuestros <span>Videojuegos</span>
+    </h2>
 
     <div class="contenedor">
+
         <div class="juego">
             <div class="icono">🎮</div>
             <h3>Acción</h3>
-            <p>Juegos llenos de aventuras, combates y desafíos.</p>
+            <p>
+                Juegos llenos de aventuras, combates y desafíos.
+            </p>
         </div>
 
         <div class="juego">
             <div class="icono">🏎️</div>
             <h3>Carreras</h3>
-            <p>Velocidad, competición y emoción sobre cuatro ruedas.</p>
+            <p>
+                Velocidad, competición y emoción sobre cuatro ruedas.
+            </p>
         </div>
 
         <div class="juego">
             <div class="icono">⚔️</div>
             <h3>Aventura</h3>
-            <p>Explora mundos increíbles y descubre historias fascinantes.</p>
+            <p>
+                Explora mundos increíbles y descubre historias fascinantes.
+            </p>
         </div>
 
         <div class="juego">
             <div class="icono">🧠</div>
             <h3>Estrategia</h3>
-            <p>Utiliza tu inteligencia y planificación para superar cada desafío.</p>
+            <p>
+                Utiliza tu inteligencia y planificación para superar cada desafío.
+            </p>
         </div>
+
     </div>
 </section>
-
 <!-- VENTANA MODAL: NUEVAS TECNOLOGIAS -->
 <div id="modal-tech">
+
     <div class="modal-caja">
-        <button class="modal-cerrar" id="cerrar-tech" aria-label="Cerrar">×</button>
+
+        <button
+            class="modal-cerrar"
+            id="cerrar-tech"
+            aria-label="Cerrar"
+        >
+            ×
+        </button>
 
         <div class="modal-hero">
-            <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=1200" alt="Nuevas tecnologías">
+
+            <img
+                src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=1200"
+                alt="Nuevas tecnologías"
+            >
+
             <div class="modal-hero-texto">
                 <span class="badge">Tecnología</span>
-                <h2>Nuevas tecnologías: qué son y cuáles están marcando el presente</h2>
-                <div class="modal-meta">Por el equipo de InfoWorld • Lectura de 3 min</div>
+
+                <h2>
+                    Nuevas tecnologías: qué son y cuáles están marcando el presente
+                </h2>
+
+                <div class="modal-meta">
+                    Por el equipo de InfoWorld • Lectura de 3 min
+                </div>
             </div>
         </div>
 
+
         <div class="modal-cuerpo">
+
             <p class="intro-destacada">
                 Las nuevas tecnologías agrupan las herramientas, sistemas y procesos digitales más recientes que transforman la forma en que trabajamos, nos comunicamos y producimos. Más allá de una moda pasajera, hoy son el motor que redefine tanto la economía como nuestra rutina diaria.
             </p>
 
-            <h3 class="modal-subtitulo">🚀 Las tecnologías que lideran el cambio</h3>
+
+            <h3 class="modal-subtitulo">
+                🚀 Las tecnologías que lideran el cambio
+            </h3>
+
 
             <div class="tech-grid">
+
                 <div class="tech-card">
                     <div class="tech-icono">🤖</div>
+
                     <h4>Inteligencia artificial (IA) y agentes</h4>
-                    <p>Sistemas capaces de analizar grandes volúmenes de datos, generar contenido y automatizar decisiones en sectores como la salud, el transporte, el desarrollo de software o la atención al cliente.</p>
+
+                    <p>
+                        Sistemas capaces de analizar grandes volúmenes de datos, generar contenido y automatizar decisiones en sectores como la salud, el transporte, el desarrollo de software o la atención al cliente.
+                    </p>
                 </div>
+
 
                 <div class="tech-card">
                     <div class="tech-icono">📡</div>
+
                     <h4>Conectividad de alta velocidad (5G y avance hacia el 6G)</h4>
-                    <p>Redes con mayor capacidad y mínima latencia, imprescindibles para el teletrabajo fluido, la conducción conectada y la industria automatizada.</p>
+
+                    <p>
+                        Redes con mayor capacidad y mínima latencia, imprescindibles para el teletrabajo fluido, la conducción conectada y la industria automatizada.
+                    </p>
                 </div>
+
 
                 <div class="tech-card">
                     <div class="tech-icono">🌐</div>
+
                     <h4>Internet de las cosas (IoT)</h4>
-                    <p>Objetos cotidianos, maquinaria y sensores conectados entre sí que optimizan el consumo energético en hogares, fábricas y ciudades inteligentes.</p>
+
+                    <p>
+                        Objetos cotidianos, maquinaria y sensores conectados entre sí que optimizan el consumo energético en hogares, fábricas y ciudades inteligentes.
+                    </p>
                 </div>
+
 
                 <div class="tech-card">
                     <div class="tech-icono">⚛️</div>
+
                     <h4>Computación cuántica</h4>
-                    <p>Una nueva generación de procesamiento basada en cúbits, diseñada para resolver cálculos complejos —como el diseño de nuevos materiales o fármacos— que desbordan a los ordenadores tradicionales.</p>
+
+                    <p>
+                        Una nueva generación de procesamiento basada en cúbits, diseñada para resolver cálculos complejos —como el diseño de nuevos materiales o fármacos— que desbordan a los ordenadores tradicionales.
+                    </p>
                 </div>
+
 
                 <div class="tech-card">
                     <div class="tech-icono">🔗</div>
+
                     <h4>Blockchain y activos digitales</h4>
-                    <p>Registros descentralizados que aportan trazabilidad, seguridad en transacciones y contratos inteligentes sin necesidad de intermediarios.</p>
+
+                    <p>
+                        Registros descentralizados que aportan trazabilidad, seguridad en transacciones y contratos inteligentes sin necesidad de intermediarios.
+                    </p>
                 </div>
+
 
                 <div class="tech-card">
                     <div class="tech-icono">🥽</div>
+
                     <h4>Realidad extendida (AR/VR) y robótica</h4>
-                    <p>Tecnologías que combinan entornos físicos y virtuales para la formación, la cirugía asistida, el entretenimiento y la automatización de tareas físicas.</p>
+
+                    <p>
+                        Tecnologías que combinan entornos físicos y virtuales para la formación, la cirugía asistida, el entretenimiento y la automatización de tareas físicas.
+                    </p>
                 </div>
+
 
                 <div class="tech-card">
                     <div class="tech-icono">🛡️</div>
+
                     <h4>Ciberseguridad avanzada</h4>
-                    <p>Soluciones centradas en proteger identidades, datos en la nube e infraestructuras críticas frente a amenazas cada vez más sofisticadas.</p>
+
+                    <p>
+                        Soluciones centradas en proteger identidades, datos en la nube e infraestructuras críticas frente a amenazas cada vez más sofisticadas.
+                    </p>
                 </div>
+
             </div>
 
-            <h3 class="modal-subtitulo">⚖️ Oportunidades frente a retos reales</h3>
+
+            <h3 class="modal-subtitulo">
+                ⚖️ Oportunidades frente a retos reales
+            </h3>
+
 
             <div class="comparativa">
+
                 <div class="caja-verde">
                     <h4>✨ Oportunidades</h4>
-                    <p>El despliegue de estas innovaciones aporta ventajas evidentes: mayor productividad, acceso inmediato a servicios y formación a distancia, y herramientas clave para impulsar la transición ecológica.</p>
+
+                    <p>
+                        El despliegue de estas innovaciones aporta ventajas evidentes: mayor productividad, acceso inmediato a servicios y formación a distancia, y herramientas clave para impulsar la transición ecológica.
+                    </p>
                 </div>
+
 
                 <div class="caja-naranja">
                     <h4>⚠️ Retos reales</h4>
-                    <p>Sin embargo, su adopción exige gestionar desafíos importantes como la protección de la privacidad, el control de los sesgos algorítmicos, el alto consumo energético de los centros de datos, la brecha digital y la necesidad de recualificación profesional.</p>
+
+                    <p>
+                        Sin embargo, su adopción exige gestionar desafíos importantes como la protección de la privacidad, el control de los sesgos algorítmicos, el alto consumo energético de los centros de datos, la brecha digital y la necesidad de recualificación profesional.
+                    </p>
                 </div>
+
             </div>
 
+
             <div class="caja-espana">
+
                 <h4>🇪🇸 El impulso digital en España</h4>
-                <p>Para empresas, autónomos y administraciones en España, incorporar estas herramientas ya no es opcional para mantener la competitividad. El ecosistema actual cuenta con líneas de apoyo a la digitalización y la I+D —como fondos europeos o convocatorias del CDTI—, siempre acompañadas de un marco exigente en materia de ciberseguridad y protección de datos.</p>
+
+                <p>
+                    Para empresas, autónomos y administraciones en España, incorporar estas herramientas ya no es opcional para mantener la competitividad. El ecosistema actual cuenta con líneas de apoyo a la digitalización y la I+D —como fondos europeos o convocatorias del CDTI—, siempre acompañadas de un marco exigente en materia de ciberseguridad y protección de datos.
+                </p>
+
             </div>
+
         </div>
     </div>
 </div>
+
 
 <!-- PIE DE PAGINA -->
 <footer>
     © 2026 InfoWorld. Todos los derechos reservados.
 </footer>
+
 </div>
 
+
+<!-- JAVASCRIPT -->
 <script>
 
+// ENTRAR EN GAMING
 document.getElementById('entrar-gaming').addEventListener('click', function() {
+
     document.getElementById('bienvenida').classList.add('oculta');
+
     document.getElementById('contenido-sitio').style.display = 'block';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+
 });
 
 
+// CAMBIAR ENTRE SECCIONES
 document.querySelectorAll('nav a').forEach(enlace => {
+
     enlace.addEventListener('click', function() {
-        document.querySelectorAll('.pagina').forEach(p => p.classList.remove('activa'));
+
+        document.querySelectorAll('.pagina').forEach(p => {
+            p.classList.remove('activa');
+        });
+
         document.getElementById(this.dataset.pagina).classList.add('activa');
 
-        document.querySelectorAll('nav a').forEach(a => a.classList.remove('activo'));
+        document.querySelectorAll('nav a').forEach(a => {
+            a.classList.remove('activo');
+        });
+
         this.classList.add('activo');
+
     });
+
 });
 
+
+// ABRIR NOTICIA DE TECNOLOGIA
 const modalTech = document.getElementById('modal-tech');
+
 document.getElementById('abrir-tech').addEventListener('click', function(e) {
+
     e.preventDefault();
+
     modalTech.classList.add('abierto');
+
 });
 
+
+// CERRAR NOTICIA
 document.getElementById('cerrar-tech').addEventListener('click', function() {
+
     modalTech.classList.remove('abierto');
+
 });
 
+
+// CERRAR AL PULSAR FUERA DE LA VENTANA
 modalTech.addEventListener('click', function(e) {
+
     if (e.target === modalTech) {
+
         modalTech.classList.remove('abierto');
+
     }
+
 });
+
 </script>
 
 </body>
