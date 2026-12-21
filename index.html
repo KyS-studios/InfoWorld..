@@ -209,12 +209,10 @@ nav a.activo {
 }
 
 .actualidad-imagen {
-    min-height: 165px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, rgba(40,120,232,.28), rgba(112,80,255,.22));
-    font-size: 76px;
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display: block;
 }
 
 /* VIDEOJUEGOS */
@@ -1122,6 +1120,7 @@ footer {
     </div>
 </section>
 
+
 <!-- ACTUALIDAD -->
 <section id="actualidad" class="pagina">
     <button class="volver-inicio" type="button" data-volver-inicio>← Inicio</button>
@@ -1133,7 +1132,7 @@ footer {
 
     <div class="contenedor">
         <article class="tarjeta">
-            <div class="actualidad-imagen">🇪🇸</div>
+            <img class="actualidad-imagen" src="imagenes/politica.webp" alt="Imagen de politica">
             <div class="contenido">
                 <h3>Política en España</h3>
                 <p>Noticias sobre el Gobierno, el Congreso, las decisiones políticas y los asuntos que afectan a la sociedad española.</p>
@@ -1141,7 +1140,7 @@ footer {
         </article>
 
         <article class="tarjeta">
-            <div class="actualidad-imagen">🌍</div>
+            <img class="actualidad-imagen" src="imagenes/noticias-internacionales.webp" alt="Imagen de noticias internacionales">
             <div class="contenido">
                 <h3>Noticias internacionales</h3>
                 <p>Los acontecimientos más importantes de otros países y las decisiones que influyen en el mundo.</p>
@@ -1149,7 +1148,7 @@ footer {
         </article>
 
         <article class="tarjeta">
-            <div class="actualidad-imagen">📈</div>
+            <img class="actualidad-imagen" src="imagenes/economia.webp" alt="Imagen de economia">
             <div class="contenido">
                 <h3>Economía</h3>
                 <p>Información sobre precios, empleo, empresas y cambios económicos explicados de forma clara.</p>
@@ -1157,7 +1156,7 @@ footer {
         </article>
 
         <article class="tarjeta">
-            <div class="actualidad-imagen">🔬</div>
+            <img class="actualidad-imagen" src="imagenes/ciencia-tecnologia.webp" alt="Imagen de ciencia tecnologia">
             <div class="contenido">
                 <h3>Ciencia y tecnología</h3>
                 <p>Descubrimientos, investigaciones e innovaciones que pueden cambiar nuestra vida.</p>
@@ -1165,7 +1164,7 @@ footer {
         </article>
 
         <article class="tarjeta">
-            <div class="actualidad-imagen">🌱</div>
+            <img class="actualidad-imagen" src="imagenes/medio-ambiente.webp" alt="Imagen de medio ambiente">
             <div class="contenido">
                 <h3>Medio ambiente</h3>
                 <p>Información sobre el clima, la naturaleza, la energía y los retos medioambientales.</p>
@@ -1173,7 +1172,7 @@ footer {
         </article>
 
         <article class="tarjeta">
-            <div class="actualidad-imagen">📰</div>
+            <img class="actualidad-imagen" src="imagenes/mas-actualidad.webp" alt="Imagen de mas actualidad">
             <div class="contenido">
                 <h3>Más actualidad</h3>
                 <p>También tendrán cabida otros acontecimientos relevantes, explicados con contexto y fuentes.</p>
@@ -1190,7 +1189,8 @@ footer {
     <div class="contenedor">
 
         <div class="juego">
-            <div class="icono">🎮</div>
+            <div class="icono">🎮
+</div>
             <h3>Acción</h3>
             <p>Juegos llenos de aventuras, combates y desafíos.</p>
         </div>
