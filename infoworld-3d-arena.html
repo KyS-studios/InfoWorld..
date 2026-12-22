@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InfoWorld 3D: Arena</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    overflow: hidden;
+    background: #07152f;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    user-select: none;
+  }
+  canvas { display: block; }
+
+  /* HUD */
+  #hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    color: #fff;
+  }
+  .crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translate(-50%, -50%);
+  }
+  .crosshair::before,
+  .crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(117, 173, 255, 0.95);
+    box-shadow: 0 0 8px #2878e8;
+  }
+  .crosshair::before {
+    width: 2px;
+    height: 18px;
+    left: 8px;
+    top: 0;
+  }
+  .crosshair::after {
+    width: 18px;
+    height: 2px;
+    top: 8px;
+    left: 0;
+  }
+  .hud-top {
+    position: absolute;
+    top: 18px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 16px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+  }
+  .hud-badge {
+    background: rgba(7, 21, 47, 0.72);
+    border: 1px solid rgba(117, 173, 255, 0.35);
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+  .hud-bottom {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .vida-bar {
+    width: 220px;
+    height: 14px;
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  #vida-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #ef4444, #22c55e);
+    transition: width 0.15s;
+  }
+  #damage-flash {
+    position: fixed;
+    inset: 0;
+    background: rgba(239, 68, 68, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+
+  /* Pantallas overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(16, 44, 93, 0.9), rgba(7, 21, 47, 0.96));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fff;
+    padding: 24px;
+    z-index: 20;
+  }
+  .overlay h1 {
+    font-size: clamp(34px, 6vw, 56px);
+    color: #75adff;
+    margin-bottom: 10px;
+    letter-spacing: -1px;
+  }
+  .overlay p {
+    max-width: 520px;
+    color: #cbd5e1;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+  .btn-panel {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    padding: 13px 26px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .btn:hover { transform: translateY(-2px); opacity: 0.92; }
+  .btn-primary { background: #2878e8; color: #fff; }
+  .btn-secondary { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+</style>
+</head>
+<body>
+
+<div id="damage-flash"></div>
+
+<div id="hud" style="display:none;">
+  <div class="hud-top">
+    <div class="hud-badge">Oleada: <span id="oleada">1</span> · Puntos: <span id="puntos">0</span></div>
+    <div class="hud-badge">Récord: <span id="record">0</span> · Dron: <span id="enemigos-restantes">0</span></div>
+  </div>
+  <div class="crosshair"></div>
+  <div class="hud-bottom">
+    <div>
+      <div style="font-size:12px; margin-bottom:4px; color:#cbd5e1;">VIDA: <span id="vida-txt">100</span>%</div>
+      <div class="vida-bar"><div id="vida-fill"></div></div>
+    </div>
+    <div class="hud-badge" style="font-size:13px;">WASD: Mover · Ratón: Apuntar · Clic: Disparar · ESC: Pausa</div>
+  </div>
+</div>
+
+<div id="menu-inicio" class="overlay">
+  <h1>InfoWorld 3D: Arena</h1>
+  <p>Sobrevive a oleadas de drones enemigos en una arena 3D. Muévete con <strong>WASD</strong>, apunta con el ratón y dispara con <strong>clic izquierdo</strong>.</p>
+  <div class="btn-panel">
+    <button class="btn btn-primary" id="btn-jugar">Jugar ahora</button>
+    <a class="btn btn-secondary" href="index.html">← Volver a InfoWorld</a>
+  </div>
+</div>
+
+<div id="menu-gameover" class="overlay" style="display:none;">
+  <h1>¡Has caído!</h1>
+  <p>Puntuación final: <strong id="final-puntos">0</strong> · Oleada alcanzada: <strong id="final-oleada">1</strong> · Récord: <strong id="final-record">0</strong></p>
+  <div class="btn-panel">
+    <button class="btn btn-primary" id="btn-reintentar">Reintentar</button>
+    <a class="btn btn-secondary" href="index.html">← Volver a InfoWorld</a>
+  </div>
+</div>
+
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+const recordKey = 'infoworld_3d_arena_record';
+let record = Number(localStorage.getItem(recordKey) || 0);
+document.getElementById('record').textContent = record;
+
+// Audio sintetizado
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function beep(freq, dur, type = 'sawtooth', vol = 0.08) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.25), audioCtx.currentTime + dur);
+  g.gain.setValueAtTime(vol, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  o.connect(g);
+  g.connect(audioCtx.destination);
+  o.start();
+  o.stop(audioCtx.currentTime + dur);
+}
+
+// Escena Three.js
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07152f);
+scene.fog = new THREE.Fog(0x07152f, 20, 75);
+
+const camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 150);
+camera.position.set(0, 1.7, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0x9ec5ff, 0x102c5d, 1.1));
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+dirLight.position.set(15, 25, 10);
+scene.add(dirLight);
+
+// Suelo y paredes de la arena
+const ARENA = 36;
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(ARENA * 2, ARENA * 2),
+  new THREE.MeshStandardMaterial({ color: 0x0f2547, roughness: 0.8 })
+);
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+
+const grid = new THREE.GridHelper(ARENA * 2, 36, 0x2878e8, 0x1c3d72);
+scene.add(grid);
+
+const wallMat = new THREE.MeshStandardMaterial({ color: 0x1a3a6b, roughness: 0.7 });
+[
+  [0, 3, -ARENA, ARENA * 2, 6, 1],
+  [0, 3, ARENA, ARENA * 2, 6, 1],
+  [-ARENA, 3, 0, 1, 6, ARENA * 2],
+  [ARENA, 3, 0, 1, 6, ARENA * 2]
+].forEach(([x, y, z, w, h, d]) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+  m.position.set(x, y, z);
+  scene.add(m);
+});
+
+// Columnas de cobertura
+const pillarGeo = new THREE.BoxGeometry(2.2, 5, 2.2);
+const pillarMat = new THREE.MeshStandardMaterial({ color: 0x2878e8, roughness: 0.4, metalness: 0.2 });
+[[-12,-12],[12,-12],[-12,12],[12,12],[0,-18],[0,18]].forEach(([x,z]) => {
+  const p = new THREE.Mesh(pillarGeo, pillarMat);
+  p.position.set(x, 2.5, z);
+  scene.add(p);
+});
+
+// Arma en primera persona
+const gun = new THREE.Group();
+const barrel = new THREE.Mesh(
+  new THREE.BoxGeometry(0.14, 0.14, 0.7),
+  new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.3 })
+);
+barrel.position.set(0.32, -0.25, -0.55);
+const tip = new THREE.Mesh(
+  new THREE.BoxGeometry(0.16, 0.16, 0.08),
+  new THREE.MeshBasicMaterial({ color: 0x75adff })
+);
+tip.position.set(0.32, -0.25, -0.92);
+gun.add(barrel, tip);
+camera.add(gun);
+scene.add(camera);
+
+// Estado del juego
+let jugando = false;
+let vida = 100;
+let puntos = 0;
+let oleada = 1;
+let yaw = 0, pitch = 0;
+let recoil = 0;
+const keys = {};
+const enemigos = [];
+const particulas = [];
+const raycaster = new THREE.Raycaster();
+
+function crearEnemigo() {
+  const drone = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.95, 1),
+    new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, roughness: 0.3 })
+  );
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(1.15, 0.08, 8, 24),
+    new THREE.MeshBasicMaterial({ color: 0xfca5a5 })
+  );
+  ring.rotation.x = Math.PI / 2;
+  drone.add(body, ring);
+
+  const ang = Math.random() * Math.PI * 2;
+  const dist = 16 + Math.random() * 14;
+  drone.position.set(
+    Math.max(-ARENA + 3, Math.min(ARENA - 3, camera.position.x + Math.cos(ang) * dist)),
+    1.8 + Math.random() * 1.2,
+    Math.max(-ARENA + 3, Math.min(ARENA - 3, camera.position.z + Math.sin(ang) * dist))
+  );
+  drone.userData = { hp: 1 + Math.floor(oleada / 3), speed: 4 + oleada * 0.45, cooldown: 0 };
+  scene.add(drone);
+  enemigos.push(drone);
+}
+
+function lanzarOleada() {
+  const total = 3 + oleada * 2;
+  for (let i = 0; i < total; i++) crearEnemigo();
+  actualizarHUD();
+}
+
+function explosion(pos, color = 0x75adff) {
+  for (let i = 0; i < 12; i++) {
+    const p = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.18, 0.18),
+      new THREE.MeshBasicMaterial({ color })
+    );
+    p.position.copy(pos);
+    p.userData = {
+      vel: new THREE.Vector3((Math.random()-0.5)*10, (Math.random())*7, (Math.random()-0.5)*10),
+      life: 0.5
+    };
+    scene.add(p);
+    particulas.push(p);
+  }
+}
+
+function actualizarHUD() {
+  document.getElementById('oleada').textContent = oleada;
+  document.getElementById('puntos').textContent = puntos;
+  document.getElementById('record').textContent = record;
+  document.getElementById('enemigos-restantes').textContent = enemigos.length;
+  document.getElementById('vida-txt').textContent = Math.max(0, Math.round(vida));
+  document.getElementById('vida-fill').style.width = Math.max(0, vida) + '%';
+}
+
+function disparar() {
+  if (!jugando) return;
+  recoil = 0.14;
+  beep(520, 0.09, 'sawtooth', 0.07);
+  raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
+  const hits = raycaster.intersectObjects(enemigos, true);
+  if (hits.length > 0) {
+    let obj = hits[0].object;
+    while (obj.parent && !enemigos.includes(obj)) obj = obj.parent;
+    if (enemigos.includes(obj)) {
+      obj.userData.hp--;
+      explosion(hits[0].point, 0xfacc15);
+      if (obj.userData.hp <= 0) {
+        explosion(obj.position, 0xef4444);
+        scene.remove(obj);
+        enemigos.splice(enemigos.indexOf(obj), 1);
+        puntos += 100;
+        if (puntos > record) {
+          record = puntos;
+          localStorage.setItem(recordKey, record);
+        }
+        beep(180, 0.18, 'square', 0.09);
+        if (enemigos.length === 0) {
+          oleada++;
+          vida = Math.min(100, vida + 15);
+          lanzarOleada();
+        }
+        actualizarHUD();
+      }
+    }
+  }
+}
+
+function empezarJuego() {
+  enemigos.forEach(e => scene.remove(e));
+  enemigos.length = 0;
+  vida = 100;
+  puntos = 0;
+  oleada = 1;
+  yaw = 0;
+  pitch = 0;
+  camera.position.set(0, 1.7, 0);
+  jugando = true;
+  document.getElementById('menu-inicio').style.display = 'none';
+  document.getElementById('menu-gameover').style.display = 'none';
+  document.getElementById('hud').style.display = 'block';
+  renderer.domElement.requestPointerLock?.();
+  lanzarOleada();
+}
+
+function gameOver() {
+  jugando = false;
+  document.exitPointerLock?.();
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('final-puntos').textContent = puntos;
+  document.getElementById('final-oleada').textContent = oleada;
+  document.getElementById('final-record').textContent = record;
+  document.getElementById('menu-gameover').style.display = 'flex';
+}
+
+document.getElementById('btn-jugar').addEventListener('click', empezarJuego);
+document.getElementById('btn-reintentar').addEventListener('click', empezarJuego);
+
+addEventListener('keydown', e => keys[e.code] = true);
+addEventListener('keyup', e => keys[e.code] = false);
+addEventListener('mousedown', e => {
+  if (!jugando) return;
+  if (document.pointerLockElement !== renderer.domElement) {
+    renderer.domElement.requestPointerLock?.();
+    return;
+  }
+  if (e.button === 0) disparar();
+});
+addEventListener('mousemove', e => {
+  if (!jugando || document.pointerLockElement !== renderer.domElement) return;
+  yaw -= e.movementX * 0.0022;
+  pitch = Math.max(-1.1, Math.min(1.1, pitch - e.movementY * 0.0022));
+});
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+const clock = new THREE.Clock();
+const flash = document.getElementById('damage-flash');
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, clock.getDelta());
+
+  if (jugando) {
+    camera.rotation.order = 'YXZ';
+    camera.rotation.y = yaw;
+    camera.rotation.x = pitch;
+
+    const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    const speed = 10 * dt;
+    if (keys['KeyW']) camera.position.addScaledVector(fwd, speed);
+    if (keys['KeyS']) camera.position.addScaledVector(fwd, -speed);
+    if (keys['KeyA']) camera.position.addScaledVector(right, -speed);
+    if (keys['KeyD']) camera.position.addScaledVector(right, speed);
+    camera.position.x = Math.max(-ARENA + 1.5, Math.min(ARENA - 1.5, camera.position.x));
+    camera.position.z = Math.max(-ARENA + 1.5, Math.min(ARENA - 1.5, camera.position.z));
+
+    recoil = Math.max(0, recoil - dt * 1.1);
+    gun.position.z = recoil;
+
+    for (const e of enemigos) {
+      e.rotation.y += dt * 1.6;
+      const dir = new THREE.Vector3().subVectors(camera.position, e.position);
+      const dist = dir.length();
+      dir.y = 0;
+      if (dist > 2.2) {
+        dir.normalize();
+        e.position.addScaledVector(dir, e.userData.speed * dt);
+      } else {
+        e.userData.cooldown -= dt;
+        if (e.userData.cooldown <= 0) {
+          vida -= 10;
+          e.userData.cooldown = 0.7;
+          beep(120, 0.14, 'sawtooth', 0.1);
+          flash.style.opacity = '1';
+          setTimeout(() => flash.style.opacity = '0', 120);
+          actualizarHUD();
+          if (vida <= 0) { gameOver(); break; }
+        }
+      }
+    }
+  }
+
+  for (let i = particulas.length - 1; i >= 0; i--) {
+    const p = particulas[i];
+    p.position.addScaledVector(p.userData.vel, dt);
+    p.userData.vel.y -= 18 * dt;
+    p.userData.life -= dt;
+    if (p.userData.life <= 0) {
+      scene.remove(p);
+      particulas.splice(i, 1);
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
