@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -764,10 +763,27 @@ footer {
     right: 10%;
     top: 17%;
 }
+
+.decoracion.tres {
+    left: 15%;
+    bottom: 17%;
+}
+
+.decoracion.cuatro {
+    right: 14%;
+    bottom: 20%;
+}
+
+.proximamente {
+    margin-top: 34px;
+    color: #819bc4;
+    font-size: 13px;
+}
+
 @keyframes aparecerBienvenida {
     from {
         opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(18px);
     }
     to {
         opacity: 1;
@@ -775,35 +791,34 @@ footer {
     }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 850px) {
+    .opciones-bienvenida {
+        grid-template-columns: 1fr;
+        max-width: 500px;
+    }
+
+    .opcion-gaming {
+        text-align: center;
+    }
+}
+
+@media (max-width: 650px) {
     header {
         flex-direction: column;
-        gap: 15px;
+        gap: 16px;
         padding: 18px 5%;
     }
 
-    nav {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 15px;
-    }
-
     .pagina {
-        padding: 45px 5%;
-    }
-
-    .opciones-bienvenida {
-        grid-template-columns: 1fr;
+        padding: 50px 6%;
     }
 
     .titulo {
         font-size: 30px;
     }
-}
 
-@media (max-width: 500px) {
-    .modal-cuerpo {
-        padding: 24px 20px 28px;
+    .modal-hero {
+        height: 200px;
     }
 
     .modal-hero-texto {
@@ -812,411 +827,1169 @@ footer {
     }
 
     .modal-hero-texto h2 {
-        font-size: 21px;
+        font-size: 20px;
     }
 
-    .bienvenida-titulo {
-        letter-spacing: -1px;
+    .modal-cuerpo {
+        padding: 22px 18px 28px;
     }
 }
+
+/* FONDO UNIFICADO EN TODA LA WEB */
+header {
+    background: rgba(7, 21, 47, .88);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 3px 20px rgba(0,0,0,.18);
+    border-bottom: 1px solid rgba(160,195,255,.14);
+}
+
+nav a {
+    color: #c1d1ec;
+}
+
+nav a:hover,
+nav a.activo {
+    color: #75adff;
+}
+
+.pagina,
+#sobre,
+#noticias,
+#videojuegos {
+    background: transparent;
+}
+
+.titulo {
+    color: #ffffff;
+}
+
+#sobre p {
+    color: #c1d1ec;
+}
+
+footer {
+    color: #aebfdd;
+    background: rgba(7, 21, 47, .72);
+    border-top: 1px solid rgba(160,195,255,.14);
+}
+
+
+/* JUEGO F1 EN PANTALLA COMPLETA */
+#f1-game-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    background: #07111f;
+    color: #fff;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+#f1-game-screen.visible { display: block; }
+#f1-canvas-wrap { position:absolute; inset:0; }
+#f1-canvas-wrap canvas { display:block; width:100%; height:100%; }
+#f1-hud {
+    position:absolute; inset:0; pointer-events:none;
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:18px; text-shadow:0 2px 5px #000;
+}
+.f1-topbar { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.f1-panel {
+    background:rgba(5,13,25,.76); border:1px solid rgba(255,255,255,.2);
+    border-radius:12px; padding:11px 15px; backdrop-filter:blur(8px);
+}
+.f1-stat { font-size:12px; color:#b8c8dd; text-transform:uppercase; letter-spacing:1px; }
+.f1-value { font-size:25px; font-weight:900; margin-top:3px; }
+#f1-exit, #f1-camera {
+    pointer-events:auto; border:1px solid rgba(255,255,255,.25);
+    color:white; background:rgba(5,13,25,.82); border-radius:10px;
+    padding:11px 15px; font-weight:800; cursor:pointer;
+}
+#f1-exit:hover, #f1-camera:hover { background:#e11d48; }
+.f1-bottom { display:flex; justify-content:space-between; align-items:end; gap:12px; }
+.f1-help { max-width:440px; font-size:13px; line-height:1.55; color:#e4edf9; }
+#f1-start-screen {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    padding:20px; background:linear-gradient(120deg,rgba(3,10,20,.82),rgba(3,10,20,.38));
+}
+.f1-start-card {
+    width:min(500px,100%); text-align:center; padding:30px;
+    border-radius:20px; background:rgba(7,18,34,.91);
+    border:1px solid rgba(255,255,255,.18); box-shadow:0 25px 80px #0008;
+}
+.f1-start-card h2 { font-size:clamp(30px,5vw,48px); margin:0 0 10px; }
+.f1-start-card p { color:#c7d4e5; line-height:1.6; }
+#f1-start-button {
+    margin-top:14px; padding:14px 28px; border:0; border-radius:10px;
+    color:white; background:#e11d48; font-size:16px; font-weight:900; cursor:pointer;
+}
+#f1-start-button:hover { background:#be123c; transform:translateY(-1px); }
+#f1-message { min-height:20px; color:#fbbf24; font-weight:700; margin-top:10px; }
+@media(max-width:650px) {
+    #f1-hud { padding:9px; }
+    .f1-panel { padding:8px 10px; }
+    .f1-value { font-size:19px; }
+    .f1-help { font-size:11px; max-width:230px; }
+}
+
 </style>
 </head>
 
 <body>
 
-<section id="bienvenida">
+<!-- PANTALLA DE BIENVENIDA -->
+<section id="bienvenida" aria-label="Bienvenido a InfoWorld">
     <div class="orbe uno"></div>
     <div class="orbe dos"></div>
     <div class="decoracion uno">✦</div>
-    <div class="decoracion dos">✧</div>
+    <div class="decoracion dos">◇</div>
+    <div class="decoracion tres">＋</div>
+    <div class="decoracion cuatro">✧</div>
 
     <div class="bienvenida-contenido">
-        <div class="bienvenida-etiqueta">🌐 Bienvenido a nuestro mundo digital</div>
+        <div class="bienvenida-etiqueta">Tu espacio digital</div>
 
         <h1 class="bienvenida-titulo">
             Bienvenido a <span>InfoWorld</span>
         </h1>
 
         <p class="bienvenida-descripcion">
-            Tu espacio para descubrir las últimas novedades del mundo tecnológico,
-            los videojuegos y la actualidad. Explora, aprende y disfruta.
+            Tecnología, creatividad y nuevas experiencias.
+            Un mundo de ideas creado para quienes disfrutan descubriendo y jugando.
         </p>
 
         <p class="creditos-creadores">
-            Creado por <strong>nuestro equipo</strong>
+            Creado por <strong>Kevin Pereira</strong> y <strong>Saul Porras</strong>
         </p>
 
-        <h2 class="opciones-titulo">¿QUÉ QUIERES EXPLORAR?</h2>
+        <div class="opciones-titulo">¿Qué quieres ver hoy?</div>
 
         <div class="opciones-bienvenida">
-            <button class="opcion-gaming" onclick="mostrarPagina('gaming')">
-                <div class="gaming-dibujo">
+            <button class="opcion-gaming" id="entrar-sobre" type="button">
+                <div class="gaming-dibujo" aria-hidden="true">
+                    <span class="icono-inicio">ℹ️</span>
+                </div>
+                <h3>Sobre nosotros</h3>
+                <p>Conoce quiénes somos, qué hacemos y por qué nació InfoWorld.</p>
+                <span class="disponible">Conócenos · Entrar</span>
+            </button>
+
+            <button class="opcion-gaming" id="entrar-gaming" type="button">
+                <div class="gaming-dibujo" aria-hidden="true">
                     <div class="mando">
                         <div class="cruz"></div>
                     </div>
                 </div>
                 <h3>Gaming</h3>
-                <p>Noticias, novedades y todo lo relacionado con el mundo de los videojuegos.</p>
-                <span class="disponible">EXPLORAR →</span>
+                <p>Descubre nuestras noticias, videojuegos y proyectos.</p>
+                <span class="disponible">Disponible ahora · Entrar</span>
             </button>
 
-            <button class="opcion-gaming" onclick="mostrarPagina('noticias')">
-                <div class="gaming-dibujo">
-                    <span class="icono-inicio">📰</span>
-                </div>
-                <h3>Actualidad</h3>
-                <p>Descubre noticias, avances tecnológicos y temas de interés.</p>
-                <span class="disponible">EXPLORAR →</span>
-            </button>
-
-            <button class="opcion-gaming" onclick="mostrarPagina('sobre')">
-                <div class="gaming-dibujo">
+            <button class="opcion-gaming" id="entrar-actualidad" type="button">
+                <div class="gaming-dibujo" aria-hidden="true">
                     <span class="icono-inicio">🌍</span>
                 </div>
-                <h3>Sobre nosotros</h3>
-                <p>Conoce quiénes somos y qué queremos compartir contigo.</p>
-                <span class="disponible">CONOCERNOS →</span>
+                <h3>Actualidad</h3>
+                <p>Infórmate sobre España, el mundo, la política, la ciencia y más.</p>
+                <span class="disponible">Descubrir noticias · Entrar</span>
             </button>
         </div>
+
+        <p class="proximamente">
+            Más secciones llegarán próximamente. Estamos preparando algo nuevo.
+        </p>
     </div>
 </section>
 
-<header id="cabecera" style="display:none;">
-    <div class="logo">InfoWorld</div>
+
+<!-- CABECERA -->
+<div id="contenido-sitio" style="display: none;">
+
+<header>
+    <div class="logo">InfoWorld.</div>
+
     <nav>
-        <a onclick="mostrarPagina('gaming')">Gaming</a>
-        <a onclick="mostrarPagina('noticias')">Actualidad</a>
-        <a onclick="mostrarPagina('videojuegos')">Nuestros Videojuegos</a>
-        <a onclick="mostrarPagina('sobre')">Sobre nosotros</a>
+        <a class="activo" data-pagina="sobre">Sobre nosotros</a>
+        <a data-pagina="gaming">Gaming</a>
+        <a data-pagina="actualidad">Actualidad</a>
     </nav>
 </header>
 
-<main id="contenido-principal" style="display:none;">
 
-    <section id="gaming" class="pagina">
-        <button class="volver-inicio" onclick="volverBienvenida()">← Volver al inicio</button>
-        <h2 class="titulo">Mundo <span>Gaming</span></h2>
+<!-- SOBRE NOSOTROS -->
+<section id="sobre" class="pagina activa">
+    <h2 class="titulo">Sobre <span>Nosotros</span></h2>
 
-        <div class="contenedor">
-            <article class="tarjeta">
-                <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=80" alt="Gaming y esports">
-                <div class="contenido">
-                    <h3>El mundo de los esports</h3>
-                    <p>Descubre cómo los deportes electrónicos se han convertido en un fenómeno mundial.</p>
-                    <a class="btn-leer" onclick="abrirModal('modal-esports')">Leer más →</a>
-                </div>
-            </article>
+    <div class="sobre-contenido">
+        <h3>¿Qué es InfoWorld?</h3>
+        <p>InfoWorld es un proyecto creado para acercar la información a todo el mundo. Queremos ofrecer un espacio donde descubrir noticias, conocer acontecimientos importantes y disfrutar del mundo de los videojuegos.</p>
 
-            <article class="tarjeta">
-                <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=900&q=80" alt="Tecnología gaming">
-                <div class="contenido">
-                    <h3>La tecnología en los videojuegos</h3>
-                    <p>Los avances tecnológicos están cambiando la forma de jugar y disfrutar de los videojuegos.</p>
-                    <a class="btn-leer" onclick="abrirModal('modal-tech')">Leer más →</a>
-                </div>
-            </article>
+        <h3>Nuestra misión</h3>
+        <p>Nuestro objetivo es informar de una forma clara, sencilla y entretenida, tratando diferentes temas como la actualidad, la política, la tecnología y el entretenimiento.</p>
 
-            <article class="tarjeta">
-                <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=80" alt="Videojuegos">
-                <div class="contenido">
-                    <h3>El futuro del gaming</h3>
-                    <p>Explora las tendencias que podrían transformar el futuro de los videojuegos.</p>
-                    <a class="btn-leer" onclick="abrirModal('modal-futuro')">Leer más →</a>
-                </div>
-            </article>
+        <h3>¿Quiénes somos?</h3>
+        <p>InfoWorld ha sido creado por Kevin Pereira y Saul Porras, dos estudiantes de segundo de la ESO que quieren aprender a programar y desarrollar sus propios proyectos, compartiendo al mismo tiempo información sobre lo que sucede en el mundo.</p>
+
+        <h3>¿Qué encontrarás aquí?</h3>
+        <p>En InfoWorld podrás descubrir noticias de actualidad, información sobre política y acontecimientos internacionales, además de novedades, curiosidades y noticias del mundo del gaming.</p>
+    </div>
+</section>
+
+
+<!-- NOTICIAS -->
+<section id="noticias" class="pagina">
+    <button class="volver-inicio" type="button" data-volver-inicio>← Inicio</button>
+    <h2 class="titulo">Últimas <span>Noticias</span></h2>
+
+    <div class="contenedor">
+
+        <article class="tarjeta">
+            <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600" alt="Torneo de videojuegos">
+
+            <div class="contenido">
+                <h3>El mundo de los esports</h3>
+
+                <p>
+                    Los deportes electrónicos siguen creciendo y cada vez reúnen a más jugadores y espectadores.
+                </p>
+
+                <a class="btn-leer" id="abrir-esports" href="#">
+                    Leer más →
+                </a>
+            </div>
+        </article>
+
+
+        <article class="tarjeta">
+            <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=600" alt="Equipo gaming">
+
+            <div class="contenido">
+                <h3>Nuevas tecnologías</h3>
+
+                <p>
+                    Los avances tecnológicos están cambiando la forma en la que disfrutamos de los videojuegos.
+                </p>
+
+                <a class="btn-leer" id="abrir-tech" href="#">
+                    Leer más →
+                </a>
+            </div>
+        </article>
+
+
+        <article class="tarjeta">
+            <img src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=600" alt="Mandos y videojuegos">
+
+            <div class="contenido">
+                <h3>El futuro del gaming</h3>
+
+                <p>
+                    Nuevas experiencias, mundos virtuales y formas diferentes de jugar nos esperan.
+                </p>
+
+                <a class="btn-leer" id="abrir-futuro" href="#">
+                    Leer más →
+                </a>
+            </div>
+        </article>
+
+    </div>
+</section>
+
+
+<!-- ACTUALIDAD -->
+<section id="actualidad" class="pagina">
+    <button class="volver-inicio" type="button" data-volver-inicio>← Inicio</button>
+    <h2 class="titulo">La <span>Actualidad</span></h2>
+    <p class="actualidad-intro">
+        Un espacio para conocer qué está pasando en España y en el resto del mundo.
+        Aquí trataremos temas importantes de política, economía, ciencia, tecnología y medio ambiente.
+    </p>
+
+    <div class="contenedor">
+        <article class="tarjeta">
+            <img class="actualidad-imagen" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0KBycYfjw-6eG4h3fGLJKNFl7UU_PN5lIRqONgQLPvQ&s=10" alt="Política en España">
+            <div class="contenido">
+                <h3>Política en España</h3>
+                <p>Noticias sobre el Gobierno, el Congreso, las decisiones políticas y los asuntos que afectan a la sociedad española.</p>
+            </div>
+        </article>
+
+        <article class="tarjeta">
+            <img class="actualidad-imagen" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWT8W_X7yLhvL5oC8MgnHcFLoGkGkgqRl1TXeiqgsW3w&s=10" alt="Noticias internacionales">
+            <div class="contenido">
+                <h3>Noticias internacionales</h3>
+                <p>Los acontecimientos más importantes de otros países y las decisiones que influyen en el mundo.</p>
+            </div>
+        </article>
+
+        <article class="tarjeta">
+            <img class="actualidad-imagen" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDk8cGcTZ_DHgk_cZpEBQWWrUbsbL7fNJuyGizetDKyg&s=10" alt="Economía">
+            <div class="contenido">
+                <h3>Economía</h3>
+                <p>Información sobre precios, empleo, empresas y cambios económicos explicados de forma clara.</p>
+            </div>
+        </article>
+
+        <article class="tarjeta">
+            <img class="actualidad-imagen" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8h06ByNqWFeaOvo_P4avzqwPo-eN7jwK0ObSKNO9WMg&s=10" alt="Ciencia y tecnología">
+            <div class="contenido">
+                <h3>Ciencia y tecnología</h3>
+                <p>Descubrimientos, investigaciones e innovaciones que pueden cambiar nuestra vida.</p>
+            </div>
+        </article>
+
+        <article class="tarjeta">
+            <img class="actualidad-imagen" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFGz8sz2lRmYlGJwup_rcvk3QiV5o1JawzS0wRyyaWgw&s=10" alt="Medio ambiente">
+            <div class="contenido">
+                <h3>Medio ambiente</h3>
+                <p>Información sobre el clima, la naturaleza, la energía y los retos medioambientales.</p>
+            </div>
+        </article>
+
+        <article class="tarjeta">
+            <img class="actualidad-imagen" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTZDAp0LnS-xqKWihB_YA9AY1v5yioiSyLpBNtyZVVJ2A&s=10" alt="Más actualidad">
+            <div class="contenido">
+                <h3>Más actualidad</h3>
+                                <p>También tendrán cabida otros acontecimientos relevantes, explicados con contexto y fuentes.</p>
+            </div>
+        </article>
+    </div>
+</section>
+
+
+<!-- VIDEOJUEGOS -->
+<section id="videojuegos" class="pagina">
+    <h2 class="titulo">Nuestros <span>Videojuegos</span></h2>
+
+    <div class="contenedor">
+
+
+        <div class="juego juego-f1">
+            <div class="icono">🏎️</div>
+            <h3>F1 Racing 3D</h3>
+            <p>Compite en un circuito 3D, conduce tu monoplaza y cambia de cámara durante la carrera.</p>
+            <a class="btn-jugar" href="#" id="abrir-f1">Jugar ahora →</a>
         </div>
-    </section>
 
-    <section id="noticias" class="pagina">
-        <button class="volver-inicio" onclick="volverBienvenida()">← Volver al inicio</button>
-        <h2 class="titulo">Última <span>actualidad</span></h2>
-
-        <p class="actualidad-intro">
-            Mantente informado sobre las novedades que están cambiando nuestro mundo.
-            Tecnología, innovación y noticias que importan.
-        </p>
-
-        <div class="contenedor">
-            <article class="tarjeta">
-                <img class="actualidad-imagen" src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80" alt="Tecnología">
-                <div class="contenido">
-                    <h3>Innovación tecnológica</h3>
-                    <p>La tecnología continúa avanzando y transformando nuestra vida cotidiana.</p>
-                </div>
-            </article>
-
-            <article class="tarjeta">
-                <img class="actualidad-imagen" src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=900&q=80" alt="Inteligencia artificial">
-                <div class="contenido">
-                    <h3>Inteligencia artificial</h3>
-                    <p>La inteligencia artificial abre nuevas posibilidades en numerosos sectores.</p>
-                </div>
-            </article>
-
-            <article class="tarjeta">
-                <img class="actualidad-imagen" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80" alt="Mundo conectado">
-                <div class="contenido">
-                    <h3>Un mundo conectado</h3>
-                    <p>Internet y las nuevas tecnologías hacen que el mundo esté cada vez más conectado.</p>
-                </div>
-            </article>
+        <div class="juego">
+            <div class="icono">🎮</div>
+            <h3>Acción</h3>
+            <p>Juegos llenos de aventuras, combates y desafíos.</p>
         </div>
-    </section>
 
-    <section id="videojuegos" class="pagina">
-        <button class="volver-inicio" onclick="volverBienvenida()">← Volver al inicio</button>
-        <h2 class="titulo">Nuestros <span>Videojuegos</span></h2>
-
-        <div class="contenedor">
-            <article class="juego">
-                <div class="icono">🏓</div>
-                <h3>Pong</h3>
-                <p>Un clásico de los videojuegos. Demuestra tus reflejos y consigue más puntos que tu rival.</p>
-                <a class="btn-jugar" href="pong.html">Jugar a Pong →</a>
-            </article>
-
-            <article class="juego">
-                <div class="icono">🏎️</div>
-                <h3>F1 Turbo Racing</h3>
-                <p>Compite en un circuito de carreras, adelanta a tus rivales y lucha por cruzar primero la meta.</p>
-                <a class="btn-jugar" href="F1_Turbo_2_0_CON_BOTON_SALIR.html">Jugar a F1 Turbo →</a>
-            </article>
+        <div class="juego">
+            <div class="icono">🏎️</div>
+            <h3>Carreras</h3>
+            <p>Velocidad, competición y emoción sobre cuatro ruedas.</p>
         </div>
-    </section>
 
-    <section id="sobre" class="pagina">
-        <button class="volver-inicio" onclick="volverBienvenida()">← Volver al inicio</button>
-        <h2 class="titulo">Sobre <span>nosotros</span></h2>
+        <div class="juego">
+            <div class="icono">⚔️</div>
+            <h3>Aventura</h3>
+            <p>Explora mundos increíbles y descubre historias fascinantes.</p>
+        </div>
 
-        <div class="sobre-contenido">
-            <h3>¿Quiénes somos?</h3>
-            <p>
-                Somos un proyecto dedicado a compartir información sobre tecnología,
-                videojuegos y actualidad. Queremos ofrecer un espacio donde descubrir
-                novedades, aprender cosas nuevas y disfrutar del mundo digital.
+        <div class="juego">
+            <div class="icono">🧠</div>
+            <h3>Estrategia</h3>
+            <p>Utiliza tu inteligencia y planificación para superar cada desafío.</p>
+            <a class="btn-jugar" href="pong.html">Jugar a Pong →</a>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- VENTANA MODAL: ESPORTS -->
+<div id="modal-esports">
+    <div class="modal-caja">
+
+        <button class="modal-cerrar" id="cerrar-esports" aria-label="Cerrar">
+            ×
+        </button>
+
+        <div class="modal-hero">
+            <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200" alt="Competición de esports">
+
+            <div class="modal-hero-texto">
+                <span class="badge">Gaming y esports</span>
+
+                <h2>
+                    El mundo de los esports: audiencias masivas y un negocio más maduro
+                </h2>
+
+                <div class="modal-meta">
+                    Por el equipo de InfoWorld • Lectura de 4 min
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-cuerpo">
+
+            <p class="intro-destacada">
+                Los esports ya no son una moda ni una afición de unos pocos. Sus torneos reúnen a millones de personas y llenan recintos, pero el sector está cambiando: ahora los equipos también tienen que demostrar que pueden mantenerse económicamente.
             </p>
 
-            <h3>Nuestra misión</h3>
-            <p>
-                Nuestra misión es acercar la tecnología y el entretenimiento digital
-                a todo el mundo, con contenidos fáciles de entender y videojuegos
-                creados para disfrutar.
+            <h3 class="modal-subtitulo">
+                👀 Mucho más que jugar: una audiencia enorme
+            </h3>
+
+            <div class="tech-grid">
+
+                <div class="tech-card">
+                    <div class="tech-icono">🏆</div>
+                    <h4>Ligas que mueven a millones</h4>
+
+                    <p>
+                        League of Legends, Counter-Strike y Dota 2 cuentan con comunidades internacionales y competiciones seguidas en todo el mundo. Los Mundiales de League of Legends han llegado a superar los 73 millones de espectadores en sus picos históricos. Y jugadores como Faker se han convertido en auténticas estrellas del sector.
+                    </p>
+
+                    <p>
+                        <a href="https://efs.efeservicios.com/reportaje/esports-creciendo/55008231270" target="_blank" rel="noopener noreferrer">
+                            Así han crecido los esports ↗
+                        </a>
+                    </p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">📺</div>
+                    <h4>Se siguen desde cualquier lugar</h4>
+
+                    <p>
+                        Mucha gente ve las partidas desde Twitch y YouTube Gaming, comenta los encuentros en directo y sigue a sus equipos favoritos por internet. Aun así, los eventos presenciales siguen teniendo algo especial: vivir una final rodeado de aficionados no es lo mismo que verla desde casa.
+                    </p>
+
+                    <p>
+                        <a href="https://www.funcas.es/articulos/que-son-los-deportes-electronicos-o-esports-desafios-y-potencialidades-de-un-fenomeno-social/" target="_blank" rel="noopener noreferrer">
+                            Qué son los deportes electrónicos ↗
+                        </a>
+                    </p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">🇪🇸</div>
+                    <h4>También tienen fuerza en España</h4>
+
+                    <p>
+                        En España, datos de 2021 recogidos por Telefónica a partir de AEVI y Deloitte hablaban de 16 millones de jugadores y unos 3 millones de personas vinculadas a la competición. Ese mismo año, la facturación del sector se situó en 34 millones de euros. Madrid también ha contado con espacios dedicados a los esports, como el Movistar eSports Center.
+                    </p>
+
+                    <p>
+                        <a href="https://www.telefonica.com/es/sala-comunicacion/prensa/esports-un-fenomeno-global-en-constante-crecimiento/" target="_blank" rel="noopener noreferrer">
+                            Los esports en España ↗
+                        </a>
+                    </p>
+                </div>
+
+            </div>
+
+            <h3 class="modal-subtitulo">
+                💰 Un sector que necesita ser sostenible
+            </h3>
+
+            <p style="color:#64748b; line-height:1.8; margin-bottom:18px;">
+                Aunque los esports tienen una enorme audiencia, los equipos necesitan controlar sus gastos, conseguir patrocinadores y crear proyectos que puedan mantenerse a largo plazo. Tener muchos seguidores no significa necesariamente que una organización sea rentable.
             </p>
 
-            <h3>¿Qué encontrarás en InfoWorld?</h3>
-            <p>
-                En InfoWorld podrás encontrar noticias, artículos sobre el mundo
-                gaming y nuestros propios videojuegos. Queremos que cada visita
-                sea una oportunidad para descubrir algo nuevo.
+            <h3 class="modal-subtitulo">
+                🚀 ¿Qué podemos esperar?
+            </h3>
+
+            <p style="color:#64748b; line-height:1.8; margin-bottom:18px;">
+                Los esports seguirán evolucionando gracias a las nuevas tecnologías, las retransmisiones y el crecimiento de las comunidades. Su futuro dependerá tanto de la competición como de la capacidad de crear experiencias atractivas para los aficionados.
             </p>
+
         </div>
-    </section>
+    </div>
+</div><!-- VENTANA MODAL: NUEVAS TECNOLOGIAS -->
+<div id="modal-tech">
+    <div class="modal-caja">
 
-</main>
+        <button class="modal-cerrar" id="cerrar-tech" aria-label="Cerrar">
+            ×
+        </button>
 
-<footer id="pie" style="display:none;">
+        <div class="modal-hero">
+            <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=1200" alt="Tecnología y videojuegos">
+
+            <div class="modal-hero-texto">
+                <span class="badge">Tecnología</span>
+
+                <h2>
+                    Nuevas tecnologías: cómo están transformando los videojuegos
+                </h2>
+
+                <div class="modal-meta">
+                    Por el equipo de InfoWorld • Lectura de 4 min
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-cuerpo">
+
+            <p class="intro-destacada">
+                La tecnología está cambiando la manera de crear y disfrutar videojuegos. Los gráficos, la inteligencia artificial y las nuevas formas de jugar están haciendo que las experiencias sean cada vez más variadas.
+            </p>
+
+            <h3 class="modal-subtitulo">
+                🖥️ Los gráficos siguen evolucionando
+            </h3>
+
+            <div class="tech-grid">
+
+                <div class="tech-card">
+                    <div class="tech-icono">🎨</div>
+                    <h4>Gráficos más realistas</h4>
+                    <p>
+                        Los motores gráficos permiten crear escenarios detallados, iluminación avanzada y efectos visuales que hacen que los mundos de los videojuegos parezcan más reales.
+                    </p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">🤖</div>
+                    <h4>Inteligencia artificial</h4>
+                    <p>
+                        La inteligencia artificial puede ayudar a crear personajes que reaccionen de forma más natural y a desarrollar herramientas para los creadores de videojuegos.
+                    </p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">🥽</div>
+                    <h4>Realidad virtual</h4>
+                    <p>
+                        Los dispositivos de realidad virtual permiten entrar en entornos digitales y vivir experiencias más inmersivas.
+                    </p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">☁️</div>
+                    <h4>Juego en la nube</h4>
+                    <p>
+                        Algunas plataformas permiten jugar mediante internet sin tener que instalar el juego completo en el dispositivo.
+                    </p>
+                </div>
+
+            </div>
+
+            <h3 class="modal-subtitulo">
+                🎮 ¿Cómo afecta esto a los jugadores?
+            </h3>
+
+            <p style="color:#64748b; line-height:1.8; margin-bottom:18px;">
+                Estos avances ofrecen nuevas posibilidades, pero también pueden exigir dispositivos más potentes y conexiones a internet de mayor calidad. Por eso, no todos los jugadores pueden disfrutar de las mismas experiencias.
+            </p>
+
+            <div class="caja-espana">
+                <h4>Una industria en constante cambio</h4>
+                <p>
+                    Los videojuegos se han convertido en una parte importante del entretenimiento digital. La tecnología seguirá influyendo en su desarrollo, pero la creatividad y las ideas de quienes los crean continuarán siendo fundamentales.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- VENTANA MODAL: FUTURO DEL GAMING -->
+<div id="modal-futuro">
+    <div class="modal-caja">
+
+        <button class="modal-cerrar" id="cerrar-futuro" aria-label="Cerrar">
+            ×
+        </button>
+
+        <div class="modal-hero">
+            <img src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=1200" alt="Futuro de los videojuegos">
+
+            <div class="modal-hero-texto">
+                <span class="badge">Futuro del gaming</span>
+
+                <h2>
+                    El futuro de los videojuegos: nuevas experiencias y formas de jugar
+                </h2>
+
+                <div class="modal-meta">
+                    Por el equipo de InfoWorld • Lectura de 4 min
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-cuerpo">
+
+            <p class="intro-destacada">
+                El mundo del gaming no deja de cambiar. Cada año aparecen nuevas tecnologías, ideas y formas de disfrutar de los videojuegos. El futuro podría traer experiencias mucho más conectadas e inmersivas.
+            </p>
+
+            <h3 class="modal-subtitulo">
+                🌐 Mundos cada vez más conectados
+            </h3>
+
+            <div class="tech-grid">
+
+                <div class="tech-card">
+                    <div class="tech-icono">🌍</div>
+                    <h4>Universos compartidos</h4>
+                    <p>
+                        Los juegos online seguirán creando espacios donde personas de diferentes lugares puedan reunirse, competir y colaborar.
+                    </p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">🥽</div>
+                    <h4>Experiencias inmersivas</h4>
+                    <p>
+                        La realidad virtual y otras tecnologías pueden hacer que los jugadores participen de formas nuevas dentro de los mundos digitales.
+                    </p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">🧠</div>
+                    <h4>Personajes más inteligentes</h4>
+                    <p>
+                        Los avances en inteligencia artificial pueden permitir personajes y situaciones que respondan mejor a las decisiones de los jugadores.
+                    </p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icono">📱</div>
+                    <h4>Jugar en cualquier lugar</h4>
+                    <p>
+                        La conexión entre ordenadores, consolas y móviles puede facilitar que los jugadores continúen sus partidas en diferentes dispositivos.
+                    </p>
+                </div>
+
+            </div>
+
+            <h3 class="modal-subtitulo">
+                🎮 Entonces, ¿cómo será jugar dentro de unos años?
+            </h3>
+
+            <p style="color:#64748b; line-height:1.8; margin-bottom:22px;">
+                Lo más probable es que no exista una única forma de jugar. Habrá experiencias más inmersivas, partidas que podrán continuar en diferentes dispositivos y mundos capaces de reaccionar mejor a nuestras decisiones. Pero la tecnología por sí sola no hace bueno a un videojuego: las ideas, el diseño y la diversión seguirán siendo lo más importante.
+            </p>
+
+            <p style="color:#64748b; font-size:13px; margin-top:22px;">
+                Fuentes y lecturas relacionadas:
+                <a href="https://u-tad.com/tendencias-videojuegos/" target="_blank" rel="noopener noreferrer">U-tad</a> ·
+                <a href="https://clustervideojuegosmadrid.es/el-futuro-de-los-videojuegos/" target="_blank" rel="noopener noreferrer">Clúster del Videojuego de Madrid</a> ·
+                <a href="https://www.telefonica.com/es/sala-comunicacion/blog/realidad-virtual-futuro-videojuegos/" target="_blank" rel="noopener noreferrer">Telefónica</a> ·
+                <a href="https://games.lionbridge.com/es/blog/the-player-of-the-future/" target="_blank" rel="noopener noreferrer">Lionbridge Games</a> ·
+                <a href="https://salaamevents.com/el-futuro-del-gaming-una-mirada-profunda-a-la-innovacion-interactiva/" target="_blank" rel="noopener noreferrer">Salaam Events</a>.
+            </p>
+
+        </div>
+    </div>
+</div>
+
+
+
+<!-- JUEGO F1 3D -->
+<div id="f1-game-screen" aria-label="F1 Racing 3D">
+    <div id="f1-canvas-wrap"></div>
+    <div id="f1-hud">
+        <div class="f1-topbar">
+            <div class="f1-panel">
+                <div class="f1-stat">Velocidad</div>
+                <div class="f1-value"><span id="f1-speed">0</span> <small>km/h</small></div>
+            </div>
+            <div class="f1-panel">
+                <div class="f1-stat">Vuelta</div>
+                <div class="f1-value" id="f1-lap">1 / 3</div>
+            </div>
+            <div style="display:flex;gap:8px;pointer-events:auto">
+                <button id="f1-camera" type="button">C · Cámara</button>
+                <button id="f1-exit" type="button">✕ Salir</button>
+            </div>
+        </div>
+        <div class="f1-bottom">
+            <div class="f1-panel f1-help">
+                <strong>CONTROLES</strong><br>
+                W / ↑ Acelerar · S / ↓ Frenar · A / ← Girar · D / → Girar<br>
+                C Cambiar cámara · ESC Salir
+            </div>
+            <div class="f1-panel">
+                <div class="f1-stat">Tiempo</div>
+                <div class="f1-value" id="f1-time">00:00.0</div>
+            </div>
+        </div>
+    </div>
+    <div id="f1-start-screen">
+        <div class="f1-start-card">
+            <div style="font-size:52px">🏁</div>
+            <h2>F1 RACING 3D</h2>
+            <p>Prepárate para salir a pista. Adelanta a tus rivales, completa tres vueltas y prueba las distintas cámaras.</p>
+            <button id="f1-start-button" type="button">EMPEZAR CARRERA</button>
+            <div id="f1-message"></div>
+            <p style="font-size:12px;margin-bottom:0">Recomendado: ordenador y teclado · El juego necesita conexión para cargar Three.js.</p>
+        </div>
+    </div>
+</div>
+
+
+<!-- PIE DE PAGINA -->
+<footer>
     © 2026 InfoWorld. Todos los derechos reservados.
 </footer>
 
-<!-- MODAL ESPORTS -->
-<div id="modal-esports" class="modal">
-    <div class="modal-caja">
-        <button class="modal-cerrar" onclick="cerrarModal('modal-esports')">×</button>
-        <div class="modal-hero">
-            <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80" alt="Esports">
-            <div class="modal-hero-texto">
-                <span class="badge">Gaming</span>
-                <h2>El mundo de los esports</h2>
-                <p class="modal-meta">Videojuegos · Competición · Tecnología</p>
-            </div>
-        </div>
-        <div class="modal-cuerpo">
-            <p class="intro-destacada">
-                Los esports han convertido los videojuegos en una forma de competición
-                seguida por millones de personas en todo el mundo.
-            </p>
-            <h3 class="modal-subtitulo">¿Qué son los esports?</h3>
-            <p>
-                Los esports, también conocidos como deportes electrónicos, son
-                competiciones organizadas de videojuegos en las que jugadores
-                individuales o equipos se enfrentan para demostrar sus habilidades.
-            </p>
-            <h3 class="modal-subtitulo">Una comunidad mundial</h3>
-            <p>
-                Los torneos reúnen a jugadores, equipos, entrenadores y aficionados.
-                Cada vez existen más ligas y competiciones profesionales en diferentes
-                videojuegos.
-            </p>
-        </div>
-    </div>
 </div>
 
-<!-- MODAL TECNOLOGIA -->
-<div id="modal-tech" class="modal">
-    <div class="modal-caja">
-        <button class="modal-cerrar" onclick="cerrarModal('modal-tech')">×</button>
-        <div class="modal-hero">
-            <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=1200&q=80" alt="Tecnología gaming">
-            <div class="modal-hero-texto">
-                <span class="badge">Tecnología</span>
-                <h2>La tecnología en los videojuegos</h2>
-                <p class="modal-meta">Innovación · Gráficos · Experiencia</p>
-            </div>
-        </div>
-        <div class="modal-cuerpo">
-            <p class="intro-destacada">
-                La evolución tecnológica ha permitido crear videojuegos más
-                completos, inmersivos y accesibles.
-            </p>
-            <h3 class="modal-subtitulo">Gráficos y rendimiento</h3>
-            <div class="tech-grid">
-                <div class="tech-card">
-                    <div class="tech-icono">🎮</div>
-                    <h4>Consolas más potentes</h4>
-                    <p>Los nuevos sistemas permiten mundos más grandes y experiencias más fluidas.</p>
-                </div>
-                <div class="tech-card">
-                    <div class="tech-icono">🖥️</div>
-                    <h4>Mejores gráficos</h4>
-                    <p>Los avances visuales ofrecen escenarios y personajes cada vez más detallados.</p>
-                </div>
-                <div class="tech-card">
-                    <div class="tech-icono">🌐</div>
-                    <h4>Juego online</h4>
-                    <p>Las conexiones permiten competir y colaborar con jugadores de todo el mundo.</p>
-                </div>
-            </div>
-
-            <h3 class="modal-subtitulo">Una experiencia que evoluciona</h3>
-            <p>
-                La realidad virtual, la inteligencia artificial y los servicios
-                en la nube están abriendo nuevas formas de jugar.
-            </p>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL FUTURO -->
-<div id="modal-futuro" class="modal">
-    <div class="modal-caja">
-        <button class="modal-cerrar" onclick="cerrarModal('modal-futuro')">×</button>
-        <div class="modal-hero">
-            <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80" alt="Futuro gaming">
-            <div class="modal-hero-texto">
-                <span class="badge">Futuro</span>
-                <h2>El futuro del gaming</h2>
-                <p class="modal-meta">Tendencias · Innovación · Nuevas experiencias</p>
-            </div>
-        </div>
-        <div class="modal-cuerpo">
-            <p class="intro-destacada">
-                El mundo de los videojuegos sigue evolucionando y nuevas tecnologías
-                podrían cambiar nuestra forma de jugar.
-            </p>
-
-            <h3 class="modal-subtitulo">Nuevas posibilidades</h3>
-            <div class="comparativa">
-                <div class="caja-verde">
-                    <h4>Realidad virtual</h4>
-                    <p>Permite introducir al jugador dentro de entornos digitales interactivos.</p>
-                </div>
-                <div class="caja-naranja">
-                    <h4>Inteligencia artificial</h4>
-                    <p>Puede ayudar a crear personajes y experiencias que reaccionen de forma más dinámica.</p>
-                </div>
-            </div>
-
-            <div class="caja-espana">
-                <h4>Un futuro lleno de posibilidades</h4>
-                <p>
-                    Los videojuegos seguirán combinando creatividad y tecnología
-                    para ofrecer nuevas formas de entretenimiento.
-                </p>
-            </div>
-        </div>
-    </div>
-</div>
 
 <script>
-function mostrarPagina(id) {
-    const bienvenida = document.getElementById('bienvenida');
-    const cabecera = document.getElementById('cabecera');
-    const contenido = document.getElementById('contenido-principal');
-    const pie = document.getElementById('pie');
 
-    bienvenida.classList.add('oculta');
-    cabecera.style.display = 'flex';
-    contenido.style.display = 'block';
-    pie.style.display = 'block';
+/* ENTRAR DESDE LA PANTALLA DE BIENVENIDA */
+function mostrarSeccion(nombre) {
+    document.getElementById('bienvenida').classList.add('oculta');
+    document.getElementById('contenido-sitio').style.display = 'block';
 
-    document.querySelectorAll('.pagina').forEach(pagina => {
-        pagina.classList.remove('activa');
+    document.querySelectorAll('.pagina').forEach(p => {
+        p.classList.remove('activa');
     });
 
-    const paginaSeleccionada = document.getElementById(id);
-    if (paginaSeleccionada) {
-        paginaSeleccionada.classList.add('activa');
+    if (nombre === 'gaming') {
+        document.getElementById('noticias').classList.add('activa');
+        document.getElementById('videojuegos').classList.add('activa');
+    } else {
+        document.getElementById(nombre).classList.add('activa');
     }
 
-    document.querySelectorAll('nav a').forEach(enlace => {
-        enlace.classList.remove('activo');
-    });
-
-    document.querySelectorAll('nav a').forEach(enlace => {
-        if (enlace.getAttribute('onclick') === `mostrarPagina('${id}')`) {
-            enlace.classList.add('activo');
-        }
+    document.querySelectorAll('nav a').forEach(a => {
+        a.classList.toggle('activo', a.dataset.pagina === nombre);
     });
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function volverBienvenida() {
-    document.getElementById('bienvenida').classList.remove('oculta');
-    document.getElementById('cabecera').style.display = 'none';
-    document.getElementById('contenido-principal').style.display = 'none';
-    document.getElementById('pie').style.display = 'none';
+document.getElementById('entrar-sobre').addEventListener('click', function() {
+    mostrarSeccion('sobre');
+});
 
-    document.querySelectorAll('.pagina').forEach(pagina => {
-        pagina.classList.remove('activa');
-    });
+document.getElementById('entrar-gaming').addEventListener('click', function() {
+    mostrarSeccion('gaming');
+});
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+document.getElementById('entrar-actualidad').addEventListener('click', function() {
+    mostrarSeccion('actualidad');
+});
 
-function abrirModal(id) {
-    const modal = document.getElementById(id);
-    if (modal) {
-        modal.classList.add('abierto');
-        document.body.style.overflow = 'hidden';
-    }
-}
 
-function cerrarModal(id) {
-    const modal = document.getElementById(id);
-    if (modal) {
-        modal.classList.remove('abierto');
-        document.body.style.overflow = '';
-    }
-}
-
-document.querySelectorAll('.modal').forEach(modal => {
-    modal.addEventListener('click', function(evento) {
-        if (evento.target === modal) {
-            modal.classList.remove('abierto');
-            document.body.style.overflow = '';
-        }
+/* CAMBIAR ENTRE SECCIONES */
+document.querySelectorAll('nav a').forEach(enlace => {
+    enlace.addEventListener('click', function() {
+        mostrarSeccion(this.dataset.pagina);
     });
 });
 
-document.addEventListener('keydown', function(evento) {
-    if (evento.key === 'Escape') {
-        document.querySelectorAll('.modal.abierto').forEach(modal => {
-            modal.classList.remove('abierto');
+
+/* VOLVER A LA PANTALLA DE INICIO */
+document.querySelectorAll('[data-volver-inicio]').forEach(boton => {
+    boton.addEventListener('click', function() {
+        document.getElementById('contenido-sitio').style.display = 'none';
+        document.getElementById('bienvenida').classList.remove('oculta');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+});
+
+
+
+/* ABRIR Y CERRAR F1 RACING 3D */
+const f1Screen = document.getElementById('f1-game-screen');
+document.getElementById('abrir-f1').addEventListener('click', function(e) {
+    e.preventDefault();
+    f1Screen.classList.add('visible');
+    document.getElementById('f1-start-screen').style.display = 'flex';
+    if (window.iniciarF1Render) window.iniciarF1Render();
+});
+function cerrarF1() {
+    f1Screen.classList.remove('visible');
+    if (window.detenerF1) window.detenerF1();
+}
+document.getElementById('f1-exit').addEventListener('click', cerrarF1);
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && f1Screen.classList.contains('visible')) cerrarF1();
+});
+
+/* MODAL ESPORTS */
+const modalEsports = document.getElementById('modal-esports');
+
+document.getElementById('abrir-esports').addEventListener('click', function(e) {
+    e.preventDefault();
+    modalEsports.classList.add('abierto');
+});
+
+document.getElementById('cerrar-esports').addEventListener('click', function() {
+    modalEsports.classList.remove('abierto');
+});
+
+modalEsports.addEventListener('click', function(e) {
+    if (e.target === modalEsports) {
+        modalEsports.classList.remove('abierto');
+    }
+});
+
+
+/* MODAL NUEVAS TECNOLOGIAS */
+const modalTech = document.getElementById('modal-tech');
+
+document.getElementById('abrir-tech').addEventListener('click', function(e) {
+    e.preventDefault();
+    modalTech.classList.add('abierto');
+});
+
+document.getElementById('cerrar-tech').addEventListener('click', function() {
+    modalTech.classList.remove('abierto');
+});
+
+modalTech.addEventListener('click', function(e) {
+    if (e.target === modalTech) {
+        modalTech.classList.remove('abierto');
+    }
+});
+
+
+/* MODAL FUTURO DEL GAMING */
+const modalFuturo = document.getElementById('modal-futuro');
+
+document.getElementById('abrir-futuro').addEventListener('click', function(e) {
+    e.preventDefault();
+    modalFuturo.classList.add('abierto');
+});
+
+document.getElementById('cerrar-futuro').addEventListener('click', function() {
+    modalFuturo.classList.remove('abierto');
+});
+
+modalFuturo.addEventListener('click', function(e) {
+    if (e.target === modalFuturo) {
+        modalFuturo.classList.remove('abierto');
+    }
+});
+
+</script>
+
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+(() => {
+    const wrap = document.getElementById('f1-canvas-wrap');
+    const startScreen = document.getElementById('f1-start-screen');
+    const startButton = document.getElementById('f1-start-button');
+    const speedEl = document.getElementById('f1-speed');
+    const lapEl = document.getElementById('f1-lap');
+    const timeEl = document.getElementById('f1-time');
+    const messageEl = document.getElementById('f1-message');
+    const cameraButton = document.getElementById('f1-camera');
+
+    let scene, camera, renderer, player, clock, animationId;
+    let running = false, initialized = false;
+    let speed = 0, steer = 0, elapsed = 0, lap = 1, lastAngle = 0;
+    let cameraMode = 0, previousAngle = 0;
+    const keys = {};
+    const rivals = [];
+    const TRACK_X = 52, TRACK_Z = 32, ROAD_INNER = 43, ROAD_OUTER = 61;
+    const cameraNames = ['Persecución', 'Cockpit', 'Delantera', 'Lateral'];
+
+    function makeCar(color, isPlayer=false) {
+        const car = new THREE.Group();
+        const paint = new THREE.MeshStandardMaterial({ color, roughness:0.38, metalness:0.28 });
+        const dark = new THREE.MeshStandardMaterial({ color:0x101722, roughness:0.75 });
+        const carbon = new THREE.MeshStandardMaterial({ color:0x202936, roughness:0.55, metalness:0.2 });
+        const white = new THREE.MeshStandardMaterial({ color:0xf4f7fb, roughness:0.35 });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.15,0.48,4.7), paint);
+        body.position.y=0.62; car.add(body);
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.78,2.7,4), paint);
+        nose.rotation.x=-Math.PI/2; nose.rotation.z=Math.PI/4; nose.position.set(0,0.57,-3.15); car.add(nose);
+        const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.68,16,10), dark);
+        cockpit.scale.set(0.72,0.62,1.05); cockpit.position.set(0,1.0,-0.25); car.add(cockpit);
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.55,0.055,8,24,Math.PI), carbon);
+        halo.rotation.z=Math.PI; halo.position.set(0,1.25,-0.2); car.add(halo);
+        const frontWing = new THREE.Mesh(new THREE.BoxGeometry(4.0,0.12,0.55), carbon);
+        frontWing.position.set(0,0.42,-4.15); car.add(frontWing);
+        const rearWing = new THREE.Mesh(new THREE.BoxGeometry(3.35,0.16,0.65), paint);
+        rearWing.position.set(0,1.18,2.05); car.add(rearWing);
+        const rearSupport = new THREE.Mesh(new THREE.BoxGeometry(0.16,0.65,0.16), carbon);
+        rearSupport.position.set(0,0.86,1.75); car.add(rearSupport);
+        for (const x of [-1.22,1.22]) {
+            for (const z of [-2.7,2.05]) {
+                const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.57,0.57,0.38,20), dark);
+                wheel.rotation.z=Math.PI/2; wheel.position.set(x,0.52,z); car.add(wheel);
+                const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.395,16), carbon);
+                hub.rotation.z=Math.PI/2; hub.position.set(x,0.52,z); car.add(hub);
+            }
+        }
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.16,0.035,3.8), white);
+        stripe.position.set(0,0.88,0.05); car.add(stripe);
+        if (isPlayer) {
+            const light = new THREE.PointLight(color, 1.1, 8);
+            light.position.set(0,2,0); car.add(light);
+        }
+        return car;
+    }
+
+    function addTrack() {
+        const grass = new THREE.Mesh(
+            new THREE.CircleGeometry(125,96),
+            new THREE.MeshStandardMaterial({color:0x477b42, roughness:1})
+        );
+        grass.rotation.x=-Math.PI/2; grass.position.y=-0.16; scene.add(grass);
+
+        const road = new THREE.Mesh(
+            new THREE.RingGeometry(ROAD_INNER,ROAD_OUTER,180),
+            new THREE.MeshStandardMaterial({color:0x343a43, roughness:0.92})
+        );
+        road.rotation.x=-Math.PI/2; road.scale.set(1,TRACK_Z/TRACK_X,1); road.position.y=0.01; scene.add(road);
+
+        const innerGrass = new THREE.Mesh(new THREE.CircleGeometry(ROAD_INNER,180),
+            new THREE.MeshStandardMaterial({color:0x4e8546,roughness:1}));
+        innerGrass.rotation.x=-Math.PI/2; innerGrass.scale.set(1,TRACK_Z/TRACK_X,1);
+        innerGrass.position.y=0.02; scene.add(innerGrass);
+
+        // Líneas de borde y línea discontinua central.
+        [ROAD_INNER+0.8, ROAD_OUTER-0.8].forEach((r,idx) => {
+            const pts=[];
+            for(let i=0;i<=220;i++){
+                const a=i/220*Math.PI*2;
+                pts.push(new THREE.Vector3(Math.cos(a)*r,0.08,Math.sin(a)*r*TRACK_Z/TRACK_X));
+            }
+            const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+                new THREE.LineBasicMaterial({color:idx===0?0xffffff:0xfff4e5}));
+            scene.add(line);
         });
-        document.body.style.overflow = '';
+        for(let i=0;i<70;i++){
+            const a=i/70*Math.PI*2;
+            const dash=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.025,0.95),
+                new THREE.MeshBasicMaterial({color:0xf1f1e8}));
+            dash.position.set(Math.cos(a)*52,0.09,Math.sin(a)*52*TRACK_Z/TRACK_X);
+            dash.rotation.y=-a; scene.add(dash);
+        }
+
+        // Pianos rojos y blancos en tramos de la pista.
+        for(let i=0;i<100;i++){
+            const a=i/100*Math.PI*2;
+            for(const r of [ROAD_INNER+1.6,ROAD_OUTER-1.6]){
+                const curb=new THREE.Mesh(new THREE.BoxGeometry(1.45,0.12,1.05),
+                    new THREE.MeshStandardMaterial({color:i%2?0xe8e8e8:0xe33b43,roughness:0.8}));
+                curb.position.set(Math.cos(a)*r,0.12,Math.sin(a)*r*TRACK_Z/TRACK_X);
+                curb.rotation.y=-a; scene.add(curb);
+            }
+        }
+
+        // Boxes y tribunas sencillas.
+        for(let i=0;i<9;i++){
+            const stand=new THREE.Mesh(new THREE.BoxGeometry(5,2.5,9),
+                new THREE.MeshStandardMaterial({color:i%2?0x68758a:0x8995a5,roughness:0.9}));
+            stand.position.set(-72,1.25,-34+i*8.5); scene.add(stand);
+            for(let j=0;j<4;j++){
+                const seat=new THREE.Mesh(new THREE.BoxGeometry(4.6,0.25,1.6),
+                    new THREE.MeshStandardMaterial({color:j%2?0xe8edf4:0xd9e1eb}));
+                seat.position.set(-72,2.0+j*0.42,-37+i*8.5); scene.add(seat);
+            }
+        }
+        const startLine=new THREE.Mesh(new THREE.BoxGeometry(13,0.04,1.0),
+            new THREE.MeshBasicMaterial({color:0xffffff}));
+        startLine.position.set(52,0.11,0); scene.add(startLine);
+        for(let x=0;x<8;x++) for(let z=0;z<2;z++){
+            const sq=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.05,0.5),
+                new THREE.MeshBasicMaterial({color:(x+z)%2?0x111111:0xffffff}));
+            sq.position.set(46+x*1.7,0.14,-0.5+z*0.5); scene.add(sq);
+        }
+        // Árboles decorativos.
+        for(let i=0;i<38;i++){
+            const a=i/38*Math.PI*2, r=75+(i%3)*4;
+            const tree=new THREE.Group();
+            const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.45,2,7),
+                new THREE.MeshStandardMaterial({color:0x6a4930}));
+            trunk.position.y=1; tree.add(trunk);
+            const crown=new THREE.Mesh(new THREE.ConeGeometry(2.1,5,7),
+                new THREE.MeshStandardMaterial({color:0x285b35}));
+            crown.position.y=4; tree.add(crown);
+            tree.position.set(Math.cos(a)*r,0,Math.sin(a)*r*TRACK_Z/TRACK_X);
+            scene.add(tree);
+        }
     }
-});
+
+    function setCarOnTrack(car, angle, lane=0) {
+        const x=(TRACK_X+lane)*Math.cos(angle);
+        const z=(TRACK_Z+lane*TRACK_Z/TRACK_X)*Math.sin(angle);
+        car.position.set(x,0,z);
+        car.rotation.y=Math.atan2(TRACK_X*Math.sin(angle),-TRACK_Z*Math.cos(angle));
+    }
+
+    function setup() {
+        if(initialized) return;
+        initialized=true;
+        scene=new THREE.Scene();
+        scene.background=new THREE.Color(0x9bc7e8);
+        scene.fog=new THREE.Fog(0x9bc7e8,125,260);
+        camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,500);
+        renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+        renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+        renderer.setSize(innerWidth,innerHeight);
+        renderer.shadowMap.enabled=true;
+        renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+        renderer.outputColorSpace=THREE.SRGBColorSpace;
+        wrap.appendChild(renderer.domElement);
+
+        scene.add(new THREE.HemisphereLight(0xe6f4ff,0x45613c,2.0));
+        const sun=new THREE.DirectionalLight(0xffffff,2.1);
+        sun.position.set(-45,85,35); sun.castShadow=true;
+        sun.shadow.mapSize.set(1024,1024); scene.add(sun);
+        addTrack();
+
+        player=makeCar(0xe32636,true); scene.add(player);
+        setCarOnTrack(player,0,-2.5);
+        const colors=[0x1675e8,0xf3c623,0x16a36a,0x8b5cf6,0xf97316];
+        colors.forEach((c,i)=>{
+            const car=makeCar(c); scene.add(car);
+            const angle=-0.24-i*0.17;
+            setCarOnTrack(car,angle,(i%2?2.5:-2.5));
+            rivals.push({mesh:car,angle,lane:(i%2?2.5:-2.5),pace:0.20+Math.random()*0.055,phase:i});
+        });
+        clock=new THREE.Clock();
+        updateCamera(0);
+        window.addEventListener('resize',resize);
+    }
+
+    function resize(){
+        if(!renderer||!camera)return;
+        camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth,innerHeight);
+    }
+
+    function updateCamera(dt){
+        if(!player)return;
+        const forward=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion);
+        const right=new THREE.Vector3(1,0,0).applyQuaternion(player.quaternion);
+        let target, desired;
+        if(cameraMode===0){
+            desired=player.position.clone().addScaledVector(forward,-13).add(new THREE.Vector3(0,6,0));
+            target=player.position.clone().addScaledVector(forward,5).add(new THREE.Vector3(0,1,0));
+        } else if(cameraMode===1){
+            desired=player.position.clone().add(new THREE.Vector3(0,1.45,0)).addScaledVector(forward,0.25);
+            target=desired.clone().addScaledVector(forward,18);
+        } else if(cameraMode===2){
+            desired=player.position.clone().add(new THREE.Vector3(0,2.0,0)).addScaledVector(forward,5.2);
+            target=desired.clone().addScaledVector(forward,18);
+        } else {
+            desired=player.position.clone().addScaledVector(right,9).add(new THREE.Vector3(0,3.5,0));
+            target=player.position.clone();
+        }
+        const smoothing=1-Math.pow(0.001,Math.max(dt,0.001));
+        camera.position.lerp(desired,smoothing);
+        camera.lookAt(target);
+    }
+
+    function trackRadiusOK(){
+        const nx=player.position.x/TRACK_X, nz=player.position.z/TRACK_Z;
+        const radius=Math.sqrt(nx*nx+nz*nz)*TRACK_X;
+        return radius>ROAD_INNER+1.5 && radius<ROAD_OUTER-1.5;
+    }
+
+    function animate(){
+        animationId=requestAnimationFrame(animate);
+        const dt=Math.min(clock.getDelta(),0.04);
+        if(running){
+            elapsed+=dt;
+            const accelerating=keys['w']||keys['arrowup'];
+            const braking=keys['s']||keys['arrowdown'];
+            if(accelerating) speed=Math.min(78,speed+34*dt);
+            else speed=Math.max(0,speed-8*dt);
+            if(braking) speed=Math.max(0,speed-62*dt);
+            const steerInput=(keys['a']||keys['arrowleft']?1:0)-(keys['d']||keys['arrowright']?1:0);
+            steer=THREE.MathUtils.damp(steer,steerInput,5,dt);
+            player.rotation.y += steer*(0.9+speed/95)*dt;
+            const direction=new THREE.Vector3(0,0,-1).applyQuaternion(player.quaternion);
+            player.position.addScaledVector(direction,speed*dt*0.22);
+
+            // Mantener el coche en la zona de pista.
+            const nx=player.position.x/TRACK_X, nz=player.position.z/TRACK_Z;
+            const radius=Math.sqrt(nx*nx+nz*nz)*TRACK_X;
+            if(radius<ROAD_INNER+1.5 || radius>ROAD_OUTER-1.5){
+                speed*=0.965;
+                const desired=THREE.MathUtils.clamp(radius,ROAD_INNER+2,ROAD_OUTER-2);
+                const scale=desired/Math.max(radius,0.001);
+                player.position.x*=scale; player.position.z*=scale;
+            }
+
+            // IA: los rivales recorren el óvalo a distintas velocidades.
+            rivals.forEach(r=>{
+                r.angle+=r.pace*dt*(0.75+speed/170);
+                setCarOnTrack(r.mesh,r.angle,r.lane);
+            });
+
+            // Cuenta de vueltas aproximada al cruzar la línea de meta.
+            const angle=Math.atan2(player.position.z/TRACK_Z,player.position.x/TRACK_X);
+            if(previousAngle>2.7 && angle<-2.7){ lap=Math.min(3,lap+1); }
+            previousAngle=angle;
+            if(lap>=3){ running=false; messageEl.textContent='¡Carrera terminada!'; }
+            speedEl.textContent=Math.round(speed*3.1);
+            lapEl.textContent=lap+' / 3';
+            const mins=Math.floor(elapsed/60).toString().padStart(2,'0');
+            const secs=(elapsed%60).toFixed(1).padStart(4,'0');
+            timeEl.textContent=mins+':'+secs;
+        }
+        updateCamera(dt);
+        renderer.render(scene,camera);
+    }
+
+    function startRace(){
+        setup();
+        if(animationId) cancelAnimationFrame(animationId);
+        speed=0; steer=0; elapsed=0; lap=1; previousAngle=0;
+        messageEl.textContent='';
+        speedEl.textContent='0';
+        lapEl.textContent='1 / 3';
+        timeEl.textContent='00:00.0';
+        setCarOnTrack(player,0,-2.5);
+        player.rotation.y=Math.PI/2;
+        rivals.forEach((r,i)=>{
+            r.angle=-0.24-i*0.17;
+            setCarOnTrack(r.mesh,r.angle,r.lane);
+        });
+        running=true;
+        startScreen.style.display='none';
+        clock.start();
+        animate();
+    }
+
+    startButton.addEventListener('click',startRace);
+
+    cameraButton.addEventListener('click',()=>{
+        cameraMode=(cameraMode+1)%cameraNames.length;
+        cameraButton.textContent='Cámara: '+cameraNames[cameraMode];
+    });
+
+    document.addEventListener('keydown',e=>{
+        keys[e.key.toLowerCase()]=true;
+        if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) e.preventDefault();
+        if(e.key.toLowerCase()==='c'){
+            cameraMode=(cameraMode+1)%cameraNames.length;
+            cameraButton.textContent='Cámara: '+cameraNames[cameraMode];
+        }
+    });
+
+    document.addEventListener('keyup',e=>{
+        keys[e.key.toLowerCase()]=false;
+    });
+
+    window.iniciarF1Render=()=>{
+        setup();
+        if(!animationId) animate();
+    };
+
+    window.detenerF1=()=>{
+        running=false;
+        speed=0;
+        Object.keys(keys).forEach(k=>keys[k]=false);
+        if(animationId){
+            cancelAnimationFrame(animationId);
+            animationId=null;
+        }
+    };
+
+})();
 </script>
 
 </body>
