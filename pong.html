@@ -162,6 +162,11 @@ const puntuacionElemento = document.getElementById("puntuacion");
 const estadoElemento = document.getElementById("estadoPong");
 const botonInicio = document.getElementById("botonInicio");
 
+// CONFIGURACIÓN DE VELOCIDAD
+const VELOCIDAD_INICIAL = 3;
+const VELOCIDAD_MAXIMA = 12;
+
+// PALA
 let pala = {
     x: canvas.width / 2 - 50,
     y: canvas.height - 30,
@@ -170,19 +175,18 @@ let pala = {
     velocidad: 7
 };
 
+// PELOTA
 let bola = {
     x: canvas.width / 2,
     y: canvas.height - 60,
     radio: 8,
     velocidadX: 0,
-    velocidadY: 0,
-    velocidadInicial: 4,
-    velocidadMaxima: 15
+    velocidadY: -VELOCIDAD_INICIAL
 };
 
 let puntos = 0;
 let jugando = false;
-let animacionActiva = false;
+let animationId = null;
 
 let teclas = {
     izquierda: false,
@@ -192,70 +196,116 @@ let teclas = {
 // DIBUJAR PALA
 function dibujarPala() {
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(pala.x, pala.y, pala.ancho, pala.alto);
+    ctx.fillRect(
+        pala.x,
+        pala.y,
+        pala.ancho,
+        pala.alto
+    );
 }
 
 // DIBUJAR PELOTA
 function dibujarBola() {
     ctx.beginPath();
-    ctx.arc(bola.x, bola.y, bola.radio, 0, Math.PI * 2);
+
+    ctx.arc(
+        bola.x,
+        bola.y,
+        bola.radio,
+        0,
+        Math.PI * 2
+    );
+
     ctx.fillStyle = "#00e5ff";
     ctx.shadowColor = "#00e5ff";
     ctx.shadowBlur = 12;
+
     ctx.fill();
+
     ctx.shadowBlur = 0;
     ctx.closePath();
 }
 
 // DIBUJAR TODO
 function dibujar() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
 
     dibujarPala();
     dibujarBola();
 }
 
+// AJUSTAR VELOCIDAD TOTAL
+function establecerVelocidad(velocidad) {
+
+    const velocidadActual = Math.hypot(
+        bola.velocidadX,
+        bola.velocidadY
+    );
+
+    if (velocidadActual === 0) {
+        bola.velocidadX = 0;
+        bola.velocidadY = -velocidad;
+        return;
+    }
+
+    const factor = velocidad / velocidadActual;
+
+    bola.velocidadX *= factor;
+    bola.velocidadY *= factor;
+}
+
 // REINICIAR PARTIDA
 function iniciarJuego() {
 
-    // Evitar animaciones duplicadas
+    // Cancelar animación anterior
+    if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+    }
+
     jugando = false;
 
+    // Reiniciar puntuación
     puntos = 0;
-    puntuacionElemento.textContent = puntos;
+    puntuacionElemento.textContent = "0";
 
     // Reiniciar pala
     pala.x = canvas.width / 2 - pala.ancho / 2;
 
-    // Reiniciar posición de la pelota
+    // Reiniciar posición de pelota
     bola.x = canvas.width / 2;
     bola.y = canvas.height - 60;
 
-    // REINICIAR COMPLETAMENTE LA VELOCIDAD
+    // REINICIAR VELOCIDAD EXACTA A 3
     bola.velocidadX = 0;
-    bola.velocidadY = -bola.velocidadInicial;
+    bola.velocidadY = -VELOCIDAD_INICIAL;
+
+    establecerVelocidad(VELOCIDAD_INICIAL);
 
     // Reiniciar controles
     teclas.izquierda = false;
     teclas.derecha = false;
-
-    // Activar partida
-    jugando = true;
-    animacionActiva = true;
 
     estadoElemento.textContent = "¡Juega!";
     botonInicio.textContent = "Reiniciar";
 
     dibujar();
 
-    requestAnimationFrame(actualizar);
+    jugando = true;
+
+    animationId = requestAnimationFrame(actualizar);
 }
 
 // ACTUALIZAR JUEGO
 function actualizar() {
 
     if (!jugando) {
-        animacionActiva = false;
+        animationId = null;
         return;
     }
 
@@ -270,19 +320,23 @@ function actualizar() {
 
     pala.x = Math.max(
         0,
-        Math.min(canvas.width - pala.ancho, pala.x)
+        Math.min(
+            canvas.width - pala.ancho,
+            pala.x
+        )
     );
 
-    // Movimiento de la pelota
+    // Movimiento de pelota
     bola.x += bola.velocidadX;
     bola.y += bola.velocidadY;
 
-    // PAREDES LATERALES
+    // PARED IZQUIERDA
     if (bola.x - bola.radio <= 0) {
         bola.x = bola.radio;
         bola.velocidadX = Math.abs(bola.velocidadX);
     }
 
+    // PARED DERECHA
     if (bola.x + bola.radio >= canvas.width) {
         bola.x = canvas.width - bola.radio;
         bola.velocidadX = -Math.abs(bola.velocidadX);
@@ -294,7 +348,7 @@ function actualizar() {
         bola.velocidadY = Math.abs(bola.velocidadY);
     }
 
-    // REBOTE CON LA PALA
+    // REBOTE CON PALA
     if (
         bola.velocidadY > 0 &&
         bola.y + bola.radio >= pala.y &&
@@ -305,48 +359,40 @@ function actualizar() {
 
         bola.y = pala.y - bola.radio;
 
-        // Calcular punto de impacto
+        // Calcular lugar del impacto
         const puntoGolpe =
             (bola.x - (pala.x + pala.ancho / 2)) /
             (pala.ancho / 2);
 
-        // Efecto lateral controlado
         const efectoLateral = Math.max(
             -1,
             Math.min(1, puntoGolpe)
         );
 
-        bola.velocidadX += efectoLateral * 3.2;
+        // Efecto lateral
+        bola.velocidadX += efectoLateral * 2.5;
 
-        // Limitar velocidad horizontal
-        bola.velocidadX = Math.max(
-            -8,
-            Math.min(8, bola.velocidadX)
+        // Rebote hacia arriba
+        bola.velocidadY = -Math.abs(
+            bola.velocidadY
+        ) * 1.05;
+
+        // Limitar velocidad total a 12
+        const velocidadActual = Math.hypot(
+            bola.velocidadX,
+            bola.velocidadY
         );
 
-        // Rebote vertical
-        bola.velocidadY = -Math.abs(bola.velocidadY) * 1.08;
-
-        // Limitar velocidad total
-        const velocidadActual = Math.sqrt(
-            bola.velocidadX ** 2 +
-            bola.velocidadY ** 2
-        );
-
-        if (velocidadActual > bola.velocidadMaxima) {
-
-            const factor =
-                bola.velocidadMaxima / velocidadActual;
-
-            bola.velocidadX *= factor;
-            bola.velocidadY *= factor;
+        if (velocidadActual > VELOCIDAD_MAXIMA) {
+            establecerVelocidad(VELOCIDAD_MAXIMA);
         }
 
         puntos++;
+
         puntuacionElemento.textContent = puntos;
     }
 
-    // PERDER PARTIDA
+    // FIN DE PARTIDA
     if (bola.y - bola.radio > canvas.height) {
         terminarJuego();
         return;
@@ -354,14 +400,14 @@ function actualizar() {
 
     dibujar();
 
-    requestAnimationFrame(actualizar);
+    animationId = requestAnimationFrame(actualizar);
 }
 
 // TERMINAR PARTIDA
 function terminarJuego() {
 
     jugando = false;
-    animacionActiva = false;
+    animationId = null;
 
     teclas.izquierda = false;
     teclas.derecha = false;
@@ -438,7 +484,7 @@ function configurarControl(boton, direccion) {
 configurarControl(botonIzquierda, "izquierda");
 configurarControl(botonDerecha, "derecha");
 
-// BOTÓN DE INICIO Y REINICIO
+// BOTÓN COMENZAR Y REINICIAR
 botonInicio.addEventListener("click", iniciarJuego);
 
 // DIBUJO INICIAL
@@ -448,4 +494,3 @@ dibujar();
 
 </body>
 </html>
-
