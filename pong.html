@@ -197,12 +197,16 @@ function dibujarBola() {
     ctx.beginPath();
     ctx.arc(bola.x, bola.y, bola.radio, 0, Math.PI * 2);
     ctx.fillStyle = "#00e5ff";
+    ctx.shadowColor = "#00e5ff";
+    ctx.shadowBlur = 12;
     ctx.fill();
+    ctx.shadowBlur = 0;
     ctx.closePath();
 }
 
 function dibujar() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     dibujarPala();
     dibujarBola();
 }
@@ -218,37 +222,52 @@ function iniciarJuego() {
     bola.velocidadX = 0;
     bola.velocidadY = -bola.velocidadInicial;
 
+    teclas.izquierda = false;
+    teclas.derecha = false;
+
     jugando = true;
     estadoElemento.textContent = "¡Juega!";
     botonInicio.textContent = "Reiniciar";
 
     dibujar();
+
     requestAnimationFrame(actualizar);
 }
 
 function actualizar() {
     if (!jugando) return;
 
-    if (teclas.izquierda && pala.x > 0) {
+    if (teclas.izquierda) {
         pala.x -= pala.velocidad;
     }
 
-    if (teclas.derecha && pala.x + pala.ancho < canvas.width) {
+    if (teclas.derecha) {
         pala.x += pala.velocidad;
     }
+
+    pala.x = Math.max(
+        0,
+        Math.min(canvas.width - pala.ancho, pala.x)
+    );
 
     bola.x += bola.velocidadX;
     bola.y += bola.velocidadY;
 
     // Rebote en las paredes laterales
-    if (bola.x - bola.radio <= 0 ||
-        bola.x + bola.radio >= canvas.width) {
-        bola.velocidadX *= -1;
+    if (bola.x - bola.radio <= 0) {
+        bola.x = bola.radio;
+        bola.velocidadX = Math.abs(bola.velocidadX);
+    }
+
+    if (bola.x + bola.radio >= canvas.width) {
+        bola.x = canvas.width - bola.radio;
+        bola.velocidadX = -Math.abs(bola.velocidadX);
     }
 
     // Rebote en la pared superior
     if (bola.y - bola.radio <= 0) {
-        bola.velocidadY *= -1;
+        bola.y = bola.radio;
+        bola.velocidadY = Math.abs(bola.velocidadY);
     }
 
     // Rebote con la pala
@@ -256,22 +275,45 @@ function actualizar() {
         bola.velocidadY > 0 &&
         bola.y + bola.radio >= pala.y &&
         bola.y - bola.radio <= pala.y + pala.alto &&
-        bola.x >= pala.x &&
-        bola.x <= pala.x + pala.ancho
+        bola.x >= pala.x - bola.radio &&
+        bola.x <= pala.x + pala.ancho + bola.radio
     ) {
-        bola.velocidadY = -Math.abs(bola.velocidadY) * 1.15;
 
+        bola.y = pala.y - bola.radio;
+
+        // Calcular dónde golpea la bola
         const puntoGolpe =
-            (bola.x - (pala.x + pala.ancho / 2)) / (pala.ancho / 2);
+            (bola.x - (pala.x + pala.ancho / 2)) /
+            (pala.ancho / 2);
 
-        bola.velocidadX += puntoGolpe * 1.5;
+        // Limitar el efecto lateral
+        const efectoLateral = Math.max(
+            -1,
+            Math.min(1, puntoGolpe)
+        );
 
+        // Rebote lateral mejorado
+        bola.velocidadX += efectoLateral * 3.2;
+
+        // Evitar velocidades laterales excesivas
+        bola.velocidadX = Math.max(
+            -8,
+            Math.min(8, bola.velocidadX)
+        );
+
+        // Rebote hacia arriba
+        bola.velocidadY = -Math.abs(bola.velocidadY) * 1.08;
+
+        // Limitar velocidad total
         const velocidadActual = Math.sqrt(
-            bola.velocidadX ** 2 + bola.velocidadY ** 2
+            bola.velocidadX ** 2 +
+            bola.velocidadY ** 2
         );
 
         if (velocidadActual > bola.velocidadMaxima) {
-            const factor = bola.velocidadMaxima / velocidadActual;
+            const factor =
+                bola.velocidadMaxima / velocidadActual;
+
             bola.velocidadX *= factor;
             bola.velocidadY *= factor;
         }
@@ -287,13 +329,21 @@ function actualizar() {
     }
 
     dibujar();
+
     requestAnimationFrame(actualizar);
 }
 
 function terminarJuego() {
     jugando = false;
-    estadoElemento.textContent = "Fin de la partida. Puntuación: " + puntos;
+
+    teclas.izquierda = false;
+    teclas.derecha = false;
+
+    estadoElemento.textContent =
+        "Fin de la partida. Puntuación: " + puntos;
+
     botonInicio.textContent = "Volver a jugar";
+
     dibujar();
 }
 
@@ -311,55 +361,57 @@ document.addEventListener("keydown", function(event) {
 });
 
 document.addEventListener("keyup", function(event) {
-    if (event.key === "ArrowLeft") teclas.izquierda = false;
-    if (event.key === "ArrowRight") teclas.derecha = false;
+    if (event.key === "ArrowLeft") {
+        teclas.izquierda = false;
+    }
+
+    if (event.key === "ArrowRight") {
+        teclas.derecha = false;
+    }
+});
+
+// Evitar que las teclas se queden pulsadas
+window.addEventListener("blur", function() {
+    teclas.izquierda = false;
+    teclas.derecha = false;
 });
 
 // Controles táctiles
-const botonIzquierda = document.getElementById("moverIzquierda");
-const botonDerecha = document.getElementById("moverDerecha");
+const botonIzquierda =
+    document.getElementById("moverIzquierda");
 
-if (botonIzquierda) {
-    botonIzquierda.addEventListener("pointerdown", function(event) {
+const botonDerecha =
+    document.getElementById("moverDerecha");
+
+function configurarControl(boton, direccion) {
+    boton.addEventListener("pointerdown", function(event) {
         event.preventDefault();
-        teclas.izquierda = true;
+
+        teclas[direccion] = true;
+
+        boton.setPointerCapture(event.pointerId);
     });
 
-    botonIzquierda.addEventListener("pointerup", function() {
-        teclas.izquierda = false;
+    boton.addEventListener("pointerup", function() {
+        teclas[direccion] = false;
     });
 
-    botonIzquierda.addEventListener("pointerleave", function() {
-        teclas.izquierda = false;
+    boton.addEventListener("pointercancel", function() {
+        teclas[direccion] = false;
     });
 
-    botonIzquierda.addEventListener("pointercancel", function() {
-        teclas.izquierda = false;
+    boton.addEventListener("lostpointercapture", function() {
+        teclas[direccion] = false;
     });
 }
 
-if (botonDerecha) {
-    botonDerecha.addEventListener("pointerdown", function(event) {
-        event.preventDefault();
-        teclas.derecha = true;
-    });
-
-    botonDerecha.addEventListener("pointerup", function() {
-        teclas.derecha = false;
-    });
-
-    botonDerecha.addEventListener("pointerleave", function() {
-        teclas.derecha = false;
-    });
-
-    botonDerecha.addEventListener("pointercancel", function() {
-        teclas.derecha = false;
-    });
-}
+configurarControl(botonIzquierda, "izquierda");
+configurarControl(botonDerecha, "derecha");
 
 botonInicio.addEventListener("click", iniciarJuego);
 
 dibujar();
+
 </script>
 
 </body>
