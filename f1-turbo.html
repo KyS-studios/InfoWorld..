@@ -504,8 +504,8 @@ function updatePlayer(car,dt){
  if(car.disabled)return;
  const accelerating=keys.ArrowUp||keys.KeyW;
  const braking=keys.ArrowDown||keys.KeyS||keys.Space;
- const steering=(keys.ArrowRight||keys.KeyD?1:0)-
-                (keys.ArrowLeft||keys.KeyA?1:0);
+ const steering=(keys.ArrowRight||keys.KeyA?1:0)-
+                (keys.ArrowLeft||keys.KeyD?1:0);
  const idx=nearestTrackIndex(car.root.position);
  const offset=signedTrackOffset(car.root.position,idx);
  const onRoad=Math.abs(offset)<TRACK_WIDTH/2+1.5;
