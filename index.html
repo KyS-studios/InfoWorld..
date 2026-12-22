@@ -2,1426 +2,806 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>InfoWorld</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F1 Turbo Racing 3D</title>
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-:root {
-    --azul: #2878e8;
-    --azul-oscuro: #1a56b0;
-    --azul-claro: #eaf3ff;
-    --fondo: #f5f8fd;
-    --blanco: #ffffff;
-    --texto: #202c40;
-    --gris: #64748b;
-    --verde-claro: #ecfdf5;
-    --verde-borde: #a7f3d0;
-    --verde-texto: #047857;
-    --naranja-claro: #fffbeb;
-    --naranja-borde: #fde68a;
-    --naranja-texto: #b45309;
-}
-
-body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background:
-        radial-gradient(circle at 15% 20%, rgba(68, 139, 255, .28), transparent 28%),
-        radial-gradient(circle at 85% 75%, rgba(112, 80, 255, .25), transparent 30%),
-        linear-gradient(135deg, #07152f 0%, #102c5d 52%, #07152f 100%);
-    background-attachment: fixed;
-    color: #ffffff;
-}
-
-/* CABECERA */
-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 8%;
-    background: white;
-    box-shadow: 0 3px 20px rgba(30,60,100,0.07);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-}
-
-.logo {
-    font-size: 30px;
-    font-weight: 800;
-    color: var(--azul);
-    letter-spacing: -1px;
-}
-
-nav {
-    display: flex;
-    gap: 30px;
-}
-
-nav a {
-    color: #536176;
-    text-decoration: none;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-nav a:hover,
-nav a.activo {
-    color: var(--azul);
-}
-
-/* PAGINAS */
-.pagina {
-    display: none;
-    min-height: calc(100vh - 85px);
-    padding: 70px 8%;
-}
-
-.pagina.activa {
-    display: block;
-}
-
-/* TITULOS */
-.titulo {
-    font-size: 38px;
-    text-align: center;
-    margin-bottom: 45px;
-    font-weight: 800;
-    letter-spacing: -1px;
-}
-
-.titulo span {
-    color: var(--azul);
-}
-
-/* SOBRE NOSOTROS */
-#sobre {
-    text-align: center;
-    background: white;
-}
-
-#sobre p {
-    max-width: 780px;
-    margin: auto;
-    color: var(--gris);
-    font-size: 19px;
-    line-height: 2;
-}
-
-.sobre-contenido {
-    max-width: 850px;
-    margin: 0 auto;
-    text-align: left;
-}
-
-.sobre-contenido h3 {
-    color: #75adff;
-    font-size: 23px;
-    margin: 30px 0 10px;
-}
-
-.sobre-contenido h3:first-child {
-    margin-top: 0;
-}
-
-.sobre-contenido p {
-    max-width: none !important;
-    margin: 0 0 18px !important;
-    font-size: 17px !important;
-    line-height: 1.8 !important;
-}
-
-/* NOTICIAS */
-#noticias,
-#videojuegos {
-    background: var(--fondo);
-}
-
-.contenedor {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 28px;
-}
-
-.tarjeta {
-    background: white;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 5px 25px rgba(30,60,100,0.06);
-    border: 1px solid #edf1f7;
-    transition: transform 0.25s, box-shadow 0.25s;
-}
-
-.tarjeta:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 14px 32px rgba(30,60,100,0.12);
-}
-
-.tarjeta img {
-    width: 100%;
-    height: 190px;
-    object-fit: cover;
-    display: block;
-}
-
-.contenido {
-    padding: 25px;
-}
-
-.contenido h3 {
-    color: var(--texto);
-    font-size: 20px;
-    margin-bottom: 12px;
-}
-
-.contenido p {
-    color: var(--gris);
-    line-height: 1.7;
-    margin-bottom: 16px;
-}
-
-.btn-leer {
-    color: var(--azul);
-    text-decoration: none;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.btn-leer:hover {
-    text-decoration: underline;
-}
-
-/* ACTUALIDAD */
-.actualidad-intro {
-    max-width: 780px;
-    margin: -20px auto 42px;
-    color: #c1d1ec;
-    text-align: center;
-    font-size: 18px;
-    line-height: 1.8;
-}
-
-.actualidad-imagen {
-    width: 100%;
-    height: 190px;
-    object-fit: cover;
-    display: block;
-}
-
-/* VIDEOJUEGOS */
-.juego {
-    background: white;
-    border: 1px solid #edf1f7;
-    border-radius: 18px;
-    padding: 36px 24px;
-    text-align: center;
-    box-shadow: 0 5px 25px rgba(30,60,100,0.05);
-    transition: transform 0.25s, background 0.25s;
-}
-
-.juego:hover {
-    transform: translateY(-6px);
-    background: var(--azul-claro);
-}
-
-.icono {
-    font-size: 48px;
-    margin-bottom: 18px;
-}
-
-.juego h3 {
-    color: var(--azul);
-    font-size: 21px;
-    margin-bottom: 12px;
-}
-
-.juego p {
-    color: var(--gris);
-    line-height: 1.7;
-}
-
-.btn-jugar {
-    display: inline-block;
-    margin-top: 18px;
-    padding: 11px 20px;
-    border-radius: 9px;
-    background: var(--azul);
-    color: white;
-    text-decoration: none;
-    font-weight: bold;
-    transition: transform 0.2s, opacity 0.2s;
-}
-
-.btn-jugar:hover {
-    transform: translateY(-2px);
-    opacity: 0.9;
-}
-
-/* MODAL DE ESPORTS */
-#modal-esports {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.72);
-    z-index: 9998;
-    overflow-y: auto;
-    padding: 30px 16px;
-}
-
-#modal-esports.abierto {
-    display: block;
-}
-
-/* MODALES DE NOTICIAS */
-#modal-tech,
-#modal-futuro {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(15, 23, 42, 0.72);
-    z-index: 9999;
-    overflow-y: auto;
-    padding: 30px 16px;
-}
-
-#modal-tech.abierto,
-#modal-futuro.abierto {
-    display: block;
-}
-
-.modal-caja {
-    max-width: 860px;
-    margin: 0 auto 40px;
-    background: #ffffff;
-    border-radius: 20px;
-    overflow: hidden;
-    position: relative;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-}
-
-.modal-cerrar {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    border: none;
-    background: #ffffff;
-    color: var(--texto);
-    font-size: 22px;
-    font-weight: bold;
-    cursor: pointer;
-    z-index: 10;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
-
-.modal-cerrar:hover {
-    background: var(--azul);
-    color: #ffffff;
-}
-
-.modal-hero {
-    position: relative;
-    height: 240px;
-    background: #0f172a;
-}
-
-.modal-hero img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0.55;
-    display: block;
-}
-
-.modal-hero-texto {
-    position: absolute;
-    bottom: 22px;
-    left: 30px;
-    right: 30px;
-    color: #ffffff;
-}
-
-.badge {
-    display: inline-block;
-    background: var(--azul);
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    padding: 4px 12px;
-    border-radius: 20px;
-    margin-bottom: 10px;
-}
-
-.modal-hero-texto h2 {
-    font-size: 26px;
-    line-height: 1.25;
-}
-
-.modal-meta {
-    margin-top: 8px;
-    font-size: 13px;
-    color: #e2e8f0;
-}
-
-.modal-cuerpo {
-    padding: 32px 34px 38px;
-    line-height: 1.7;
-}
-
-.intro-destacada {
-    font-size: 16px;
-    color: #334155;
-    background: var(--azul-claro);
-    border-left: 4px solid var(--azul);
-    padding: 16px 20px;
-    border-radius: 0 12px 12px 0;
-    margin-bottom: 28px;
-}
-
-.modal-subtitulo {
-    font-size: 21px;
-    font-weight: 800;
-    color: var(--texto);
-    margin: 26px 0 16px;
-}
-
-.tech-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 15px;
-    margin-bottom: 28px;
-}
-
-.tech-card {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 18px;
-}
-
-.tech-card:hover {
-    border-color: var(--azul);
-    background: #ffffff;
-}
-
-.tech-icono {
-    font-size: 26px;
-    margin-bottom: 8px;
-}
-
-.tech-card h4 {
-    color: var(--azul);
-    font-size: 15px;
-    margin-bottom: 6px;
-}
-
-.tech-card p {
-    color: var(--gris);
-    font-size: 13.5px;
-    line-height: 1.55;
-}
-
-.comparativa {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 16px;
-    margin-bottom: 28px;
-}
-
-.caja-verde {
-    background: var(--verde-claro);
-    border: 1px solid var(--verde-borde);
-    border-radius: 14px;
-    padding: 18px 20px;
-}
-
-.caja-verde h4 {
-    color: var(--verde-texto);
-    margin-bottom: 8px;
-    font-size: 16px;
-}
-
-.caja-naranja {
-    background: var(--naranja-claro);
-    border: 1px solid var(--naranja-borde);
-    border-radius: 14px;
-    padding: 18px 20px;
-}
-
-.caja-naranja h4 {
-    color: var(--naranja-texto);
-    margin-bottom: 8px;
-    font-size: 16px;
-}
-
-.caja-verde p,
-.caja-naranja p {
-    color: #334155;
-    font-size: 14.5px;
-    line-height: 1.65;
-}
-
-.caja-espana {
-    background: linear-gradient(135deg, #2878e8, #1a56b0);
-    color: #ffffff;
-    border-radius: 16px;
-    padding: 22px 24px;
-}
-
-.caja-espana h4 {
-    font-size: 18px;
-    margin-bottom: 8px;
-}
-
-.caja-espana p {
-    color: #e6f0ff;
-    font-size: 15px;
-    line-height: 1.7;
-}
-
-/* BOTÓN PARA VOLVER AL INICIO */
-.volver-inicio {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 28px;
-    padding: 11px 17px;
-    border: 1px solid rgba(160,195,255,.3);
-    border-radius: 10px;
-    background: rgba(255,255,255,.08);
-    color: #dce9ff;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-    transition: .2s ease;
-}
-
-.volver-inicio:hover {
-    background: rgba(75,145,255,.2);
-    border-color: #75adff;
-    transform: translateX(-3px);
-}
-
-/* PIE DE PAGINA */
-footer {
-    text-align: center;
-    padding: 28px;
-    color: #8491a5;
-    background: white;
-    border-top: 1px solid #e8edf5;
-    font-size: 14px;
-}
-
-/* BIENVENIDA */
-#bienvenida {
-    min-height: 100vh;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 70px 8%;
-    color: #ffffff;
-    background:
-        radial-gradient(circle at 15% 20%, rgba(68, 139, 255, .28), transparent 28%),
-        radial-gradient(circle at 85% 75%, rgba(112, 80, 255, .25), transparent 30%),
-        linear-gradient(135deg, #07152f 0%, #102c5d 52%, #07152f 100%);
-}
-
-#bienvenida.oculta {
-    display: none;
-}
-
-.bienvenida-contenido {
-    width: 100%;
-    max-width: 1120px;
-    position: relative;
-    z-index: 2;
-    text-align: center;
-    animation: aparecerBienvenida .85s ease both;
-}
-
-.bienvenida-etiqueta {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 16px;
-    border: 1px solid rgba(160,195,255,.25);
-    border-radius: 30px;
-    background: rgba(255,255,255,.07);
-    color: #c1d1ec;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 24px;
-}
-
-.bienvenida-titulo {
-    font-size: clamp(42px, 7vw, 76px);
-    line-height: 1.08;
-    letter-spacing: -2px;
-    font-weight: 900;
-    margin-bottom: 22px;
-}
-
-.bienvenida-titulo span {
-    color: #75adff;
-}
-
-.bienvenida-descripcion {
-    max-width: 690px;
-    margin: 0 auto;
-    color: #c1d1ec;
-    font-size: 19px;
-    line-height: 1.8;
-}
-
-.creditos-creadores {
-    margin-top: 22px;
-    color: #9fb6da;
-    font-size: 14px;
-}
-
-.creditos-creadores strong {
-    color: #ffffff;
-}
-
-.opciones-titulo {
-    margin: 48px 0 20px;
-    font-size: 15px;
-    font-weight: 800;
-    color: #dce9ff;
-    letter-spacing: .5px;
-}
-
-.opciones-bienvenida {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    max-width: 920px;
-    margin: 0 auto;
-}
-
-.opcion-gaming {
-    border: 1px solid rgba(160,195,255,.2);
-    border-radius: 18px;
-    padding: 25px 20px;
-    background: rgba(255,255,255,.07);
-    color: #ffffff;
-    text-align: left;
-    cursor: pointer;
-    font: inherit;
-    transition: .25s ease;
-}
-
-.opcion-gaming:hover {
-    transform: translateY(-6px);
-    border-color: rgba(117,173,255,.7);
-    background: rgba(255,255,255,.12);
-}
-
-.opcion-gaming h3 {
-    font-size: 20px;
-    margin-bottom: 9px;
-}
-
-.opcion-gaming p {
-    color: #b9c9e5;
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-.disponible {
-    display: inline-block;
-    margin-top: 18px;
-    color: #8dbaff;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: .4px;
-}
-
-.gaming-dibujo {
-    height: 72px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 15px;
-}
-
-.icono-inicio {
-    font-size: 48px;
-}
-
-.mando {
-    width: 74px;
-    height: 42px;
-    border-radius: 15px;
-    background: #75adff;
-    position: relative;
-    transform: rotate(-8deg);
-    box-shadow: 0 8px 22px rgba(0,0,0,.2);
-}
-
-.mando::before,
-.mando::after {
-    content: "";
-    position: absolute;
-    bottom: -5px;
-    width: 22px;
-    height: 18px;
-    background: #75adff;
-    border-radius: 0 0 12px 12px;
-}
-
-.mando::before {
-    left: 7px;
-}
-
-.mando::after {
-    right: 7px;
-}
-
-.cruz {
-    position: absolute;
-    width: 22px;
-    height: 22px;
-    left: 13px;
-    top: 10px;
-}
-
-.cruz::before,
-.cruz::after {
-    content: "";
-    position: absolute;
-    background: #173c78;
-    border-radius: 2px;
-}
-
-.cruz::before {
-    width: 22px;
-    height: 7px;
-    top: 7px;
-}
-
-.cruz::after {
-    width: 7px;
-    height: 22px;
-    left: 7px;
-}
-
-.orbe {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(2px);
-    pointer-events: none;
-}
-
-.orbe.uno {
-    width: 340px;
-    height: 340px;
-    top: -150px;
-    left: -100px;
-    background: radial-gradient(circle, rgba(47,126,255,.22), transparent 70%);
-}
-
-.orbe.dos {
-    width: 430px;
-    height: 430px;
-    right: -170px;
-    bottom: -210px;
-    background: radial-gradient(circle, rgba(133,90,255,.2), transparent 70%);
-}
-
-.decoracion {
-    position: absolute;
-    color: rgba(190,215,255,.35);
-    font-size: 25px;
-    pointer-events: none;
-}
-
-.decoracion.uno {
-    left: 9%;
-    top: 20%;
-}
-
-.decoracion.dos {
-    right: 10%;
-    top: 17%;
-}
-
-.decoracion.tres {
-    left: 15%;
-    bottom: 17%;
-}
-
-.decoracion.cuatro {
-    right: 14%;
-    bottom: 20%;
-}
-
-.proximamente {
-    margin-top: 34px;
-    color: #819bc4;
-    font-size: 13px;
-}
-
-@keyframes aparecerBienvenida {
-    from {
-        opacity: 0;
-        transform: translateY(18px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@media (max-width: 850px) {
-    .opciones-bienvenida {
-        grid-template-columns: 1fr;
-        max-width: 500px;
-    }
-
-    .opcion-gaming {
-        text-align: center;
-    }
-}
-
-@media (max-width: 650px) {
-    header {
-        flex-direction: column;
-        gap: 16px;
-        padding: 18px 5%;
-    }
-
-    .pagina {
-        padding: 50px 6%;
-    }
-
-    .titulo {
-        font-size: 30px;
-    }
-
-    .modal-hero {
-        height: 200px;
-    }
-
-    .modal-hero-texto {
-        left: 20px;
-        right: 20px;
-    }
-
-    .modal-hero-texto h2 {
-        font-size: 20px;
-    }
-
-    .modal-cuerpo {
-        padding: 22px 18px 28px;
-    }
-}
-
-/* FONDO UNIFICADO EN TODA LA WEB */
-header {
-    background: rgba(7, 21, 47, .88);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 3px 20px rgba(0,0,0,.18);
-    border-bottom: 1px solid rgba(160,195,255,.14);
-}
-
-nav a {
-    color: #c1d1ec;
-}
-
-nav a:hover,
-nav a.activo {
-    color: #75adff;
-}
-
-.pagina,
-#sobre,
-#noticias,
-#videojuegos {
-    background: transparent;
-}
-
-.titulo {
-    color: #ffffff;
-}
-
-#sobre p {
-    color: #c1d1ec;
-}
-
-footer {
-    color: #aebfdd;
-    background: rgba(7, 21, 47, .72);
-    border-top: 1px solid rgba(160,195,255,.14);
-}
-
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#101820;font-family:Arial;color:white}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{position:absolute;background:#101722dd;border:1px solid #ffffff35;
+border-radius:12px;padding:12px 17px;box-shadow:0 5px 20px #0005}
+#speed{top:15px;left:15px;font-size:26px;font-weight:bold}
+#speed small{font-size:12px;color:#bbb}
+#info{top:15px;right:15px;text-align:right;line-height:1.6}
+#damage{top:100px;left:15px;color:#ff7777;font-weight:bold}
+#message{position:absolute;top:43%;width:100%;text-align:center;
+font-size:38px;font-weight:bold;text-shadow:0 4px 12px #000}
+#controls{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);
+background:#101722dd;padding:10px 15px;border-radius:10px;font-size:12px}
+#buttons{position:absolute;right:15px;bottom:15px;pointer-events:auto;display:flex;gap:8px}
+button{border:0;border-radius:9px;padding:12px 15px;background:#e52c40;
+color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#ff5262}
+#startScreen{position:fixed;inset:0;z-index:5;display:flex;align-items:center;
+justify-content:center;text-align:center;background:linear-gradient(#07111de8,#07111d99)}
+#startBox{background:#111c2c;padding:35px;border:1px solid #ffffff35;
+border-radius:20px;max-width:460px;margin:15px}
+#startBox h1{font-size:36px;color:#ff354b;margin:0 0 12px}
+#startBox p{color:#cbd5e1;line-height:1.5}
+#startBox button{font-size:18px;padding:15px 26px}
 </style>
 </head>
-
 <body>
 
-<!-- PANTALLA DE BIENVENIDA -->
-<section id="bienvenida" aria-label="Bienvenido a InfoWorld">
-    <div class="orbe uno"></div>
-    <div class="orbe dos"></div>
-    <div class="decoracion uno">✦</div>
-    <div class="decoracion dos">◇</div>
-    <div class="decoracion tres">＋</div>
-    <div class="decoracion cuatro">✧</div>
-
-    <div class="bienvenida-contenido">
-        <div class="bienvenida-etiqueta">Tu espacio digital</div>
-
-        <h1 class="bienvenida-titulo">
-            Bienvenido a <span>InfoWorld</span>
-        </h1>
-
-        <p class="bienvenida-descripcion">
-            Tecnología, creatividad y nuevas experiencias.
-            Un mundo de ideas creado para quienes disfrutan descubriendo y jugando.
-        </p>
-
-        <p class="creditos-creadores">
-            Creado por <strong>Kevin Pereira</strong> y <strong>Saul Porras</strong>
-        </p>
-
-        <div class="opciones-titulo">¿Qué quieres ver hoy?</div>
-
-        <div class="opciones-bienvenida">
-            <button class="opcion-gaming" id="entrar-sobre" type="button">
-                <div class="gaming-dibujo" aria-hidden="true">
-                    <span class="icono-inicio">ℹ️</span>
-                </div>
-                <h3>Sobre nosotros</h3>
-                <p>Conoce quiénes somos, qué hacemos y por qué nació InfoWorld.</p>
-                <span class="disponible">Conócenos · Entrar</span>
-            </button>
-
-            <button class="opcion-gaming" id="entrar-gaming" type="button">
-                <div class="gaming-dibujo" aria-hidden="true">
-                    <div class="mando">
-                        <div class="cruz"></div>
-                    </div>
-                </div>
-                <h3>Gaming</h3>
-                <p>Descubre nuestras noticias, videojuegos y proyectos.</p>
-                <span class="disponible">Disponible ahora · Entrar</span>
-            </button>
-
-            <button class="opcion-gaming" id="entrar-actualidad" type="button">
-                <div class="gaming-dibujo" aria-hidden="true">
-                    <span class="icono-inicio">🌍</span>
-                </div>
-                <h3>Actualidad</h3>
-                <p>Infórmate sobre España, el mundo, la política, la ciencia y más.</p>
-                <span class="disponible">Descubrir noticias · Entrar</span>
-            </button>
-        </div>
-
-        <p class="proximamente">
-            Más secciones llegarán próximamente. Estamos preparando algo nuevo.
-        </p>
-    </div>
-</section>
-
-
-<!-- CABECERA -->
-<div id="contenido-sitio" style="display: none;">
-
-<header>
-    <div class="logo">InfoWorld.</div>
-
-    <nav>
-        <a class="activo" data-pagina="sobre">Sobre nosotros</a>
-        <a data-pagina="gaming">Gaming</a>
-        <a data-pagina="actualidad">Actualidad</a>
-    </nav>
-</header>
-
-
-<!-- SOBRE NOSOTROS -->
-<section id="sobre" class="pagina activa">
-    <h2 class="titulo">Sobre <span>Nosotros</span></h2>
-
-    <div class="sobre-contenido">
-        <h3>¿Qué es InfoWorld?</h3>
-        <p>InfoWorld es un proyecto creado para acercar la información a todo el mundo. Queremos ofrecer un espacio donde descubrir noticias, conocer acontecimientos importantes y disfrutar del mundo de los videojuegos.</p>
-
-        <h3>Nuestra misión</h3>
-        <p>Nuestro objetivo es informar de una forma clara, sencilla y entretenida, tratando diferentes temas como la actualidad, la política, la tecnología y el entretenimiento.</p>
-
-        <h3>¿Quiénes somos?</h3>
-        <p>InfoWorld ha sido creado por Kevin Pereira y Saul Porras, dos estudiantes de segundo de la ESO que quieren aprender a programar y desarrollar sus propios proyectos, compartiendo al mismo tiempo información sobre lo que sucede en el mundo.</p>
-
-        <h3>¿Qué encontrarás aquí?</h3>
-        <p>En InfoWorld podrás descubrir noticias de actualidad, información sobre política y acontecimientos internacionales, además de novedades, curiosidades y noticias del mundo del gaming.</p>
-    </div>
-</section>
-
-
-<!-- NOTICIAS -->
-<section id="noticias" class="pagina">
-    <button class="volver-inicio" type="button" data-volver-inicio>← Inicio</button>
-    <h2 class="titulo">Últimas <span>Noticias</span></h2>
-
-    <div class="contenedor">
-
-        <article class="tarjeta">
-            <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600" alt="Torneo de videojuegos">
-
-            <div class="contenido">
-                <h3>El mundo de los esports</h3>
-
-                <p>
-                    Los deportes electrónicos siguen creciendo y cada vez reúnen a más jugadores y espectadores.
-                </p>
-
-                <a class="btn-leer" id="abrir-esports" href="#">
-                    Leer más →
-                </a>
-            </div>
-        </article>
-
-
-        <article class="tarjeta">
-            <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=600" alt="Equipo gaming">
-
-            <div class="contenido">
-                <h3>Nuevas tecnologías</h3>
-
-                <p>
-                    Los avances tecnológicos están cambiando la forma en la que disfrutamos de los videojuegos.
-                </p>
-
-                <a class="btn-leer" id="abrir-tech" href="#">
-                    Leer más →
-                </a>
-            </div>
-        </article>
-
-
-        <article class="tarjeta">
-            <img src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=600" alt="Mandos y videojuegos">
-
-            <div class="contenido">
-                <h3>El futuro del gaming</h3>
-
-                <p>
-                    Nuevas experiencias, mundos virtuales y formas diferentes de jugar nos esperan.
-                </p>
-
-                <a class="btn-leer" id="abrir-futuro" href="#">
-                    Leer más →
-                </a>
-            </div>
-        </article>
-
-    </div>
-</section>
-
-
-<!-- ACTUALIDAD -->
-<section id="actualidad" class="pagina">
-    <button class="volver-inicio" type="button" data-volver-inicio>← Inicio</button>
-    <h2 class="titulo">La <span>Actualidad</span></h2>
-    <p class="actualidad-intro">
-        Un espacio para conocer qué está pasando en España y en el resto del mundo.
-        Aquí trataremos temas importantes de política, economía, ciencia, tecnología y medio ambiente.
-    </p>
-
-    <div class="contenedor">
-        <article class="tarjeta">
-            <img class="actualidad-imagen" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0KBycYfjw-6eG4h3fGLJKNFl7UU_PN5lIRqONgQLPvQ&s=10" alt="Política en España">
-            <div class="contenido">
-                <h3>Política en España</h3>
-                <p>Noticias sobre el Gobierno, el Congreso, las decisiones políticas y los asuntos que afectan a la sociedad española.</p>
-            </div>
-        </article>
-
-        <article class="tarjeta">
-            <img class="actualidad-imagen" src="https://images.unsplash.com/photo-1521295121783-8a321d551ad2?w=600" alt="Noticias internacionales">
-            <div class="contenido">
-                <h3>Noticias internacionales</h3>
-                <p>Los acontecimientos más importantes de otros países y las decisiones que influyen en el mundo.</p>
-            </div>
-        </article>
-
-        <article class="tarjeta">
-            <img class="actualidad-imagen" src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600" alt="Economía">
-            <div class="contenido">
-                <h3>Economía</h3>
-                <p>Información sobre precios, empleo, empresas y cambios económicos explicados de forma clara.</p>
-            </div>
-        </article>
-
-        <article class="tarjeta">
-            <img class="actualidad-imagen" src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600" alt="Ciencia y tecnología">
-            <div class="contenido">
-                <h3>Ciencia y tecnología</h3>
-                <p>Descubrimientos, investigaciones e innovaciones que pueden cambiar nuestra vida.</p>
-            </div>
-        </article>
-
-        <article class="tarjeta">
-            <img class="actualidad-imagen" src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600" alt="Medio ambiente">
-            <div class="contenido">
-                <h3>Medio ambiente</h3>
-                <p>Información sobre el clima, la naturaleza, la energía y los retos medioambientales.</p>
-            </div>
-        </article>
-    </div>
-
-    <p style="text-align:center; color:#c1d1ec; margin-top:35px;">
-        También tendrán cabida otros acontecimientos relevantes, explicados con contexto y fuentes.
-    </p>
-</section>
-<!-- VIDEOJUEGOS -->
-<section id="videojuegos" class="pagina">
-    <h2 class="titulo">Nuestros <span>Videojuegos</span></h2>
-
-    <div class="contenedor">
-        <div class="juego">
-            <div class="icono">🏓</div>
-            <h3>Pong</h3>
-            <p>¡Juega al clásico Pong y demuestra tus reflejos!</p>
-            <a class="btn-jugar" href="pong.html">Jugar a Pong →</a>
-        </div>
-
-        <div class="juego">
-            <div class="icono">🏎️</div>
-            <h3>F1 Turbo Racing</h3>
-            <p>Pisa el acelerador, esquiva a tus rivales y usa el turbo para ganar la carrera.</p>
-            <a class="btn-jugar" href="f1-turbo.html">Jugar a F1 Turbo →</a>
-        </div>
-    </div>
-</section>
-
-
-<!-- VENTANA MODAL: ESPORTS -->
-<div id="modal-esports">
-    <div class="modal-caja">
-
-        <button class="modal-cerrar" id="cerrar-esports" aria-label="Cerrar">×</button>
-
-        <div class="modal-hero">
-            <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1200" alt="Competición de esports">
-            <div class="modal-hero-texto">
-                <span class="badge">Gaming y esports</span>
-                <h2>El mundo de los esports: audiencias masivas y un negocio más maduro</h2>
-                <div class="modal-meta">Por el equipo de InfoWorld • Lectura de 4 min</div>
-            </div>
-        </div>
-
-        <div class="modal-cuerpo">
-            <p class="intro-destacada">
-                Los esports ya no son una moda ni una afición de unos pocos. Sus torneos reúnen a millones de personas y llenan recintos, pero el sector está cambiando: ahora los equipos también tienen que demostrar que pueden mantenerse económicamente.
-            </p>
-
-            <h3 class="modal-subtitulo">👀 Mucho más que jugar: una audiencia enorme</h3>
-
-            <div class="tech-grid">
-                <div class="tech-card">
-                    <div class="tech-icono">🏆</div>
-                    <h4>Ligas que mueven a millones</h4>
-                    <p>League of Legends, Counter-Strike y Dota 2 cuentan con comunidades internacionales y competiciones seguidas en todo el mundo. Los Mundiales de League of Legends han llegado a superar los 73 millones de espectadores en sus picos históricos. Y jugadores como Faker se han convertido en auténticas estrellas del sector.</p>
-                    <a href="https://www.esportsearnings.com/" target="_blank" rel="noopener noreferrer">Así han crecido los esports ↗</a>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-icono">📺</div>
-                    <h4>Se siguen desde cualquier lugar</h4>
-                    <p>Mucha gente ve las partidas desde Twitch y YouTube Gaming, comenta los encuentros en directo y sigue a sus equipos favoritos por internet. Aun así, los eventos presenciales siguen teniendo algo especial: vivir una final rodeado de aficionados no es lo mismo que verla desde casa.</p>
-                    <a href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer">Ver Twitch ↗</a>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-icono">🇪🇸</div>
-                    <h4>También tienen fuerza en España</h4>
-                    <p>En España, datos de 2021 recogidos por Telefónica a partir de AEVI y Deloitte hablaban de 16 millones de jugadores y unos 3 millones de personas vinculadas a la competición. Ese mismo año, la facturación del sector se situó en 34 millones de euros.</p>
-                    <a href="https://www.aevi.org.es/" target="_blank" rel="noopener noreferrer">AEVI ↗</a>
-                </div>
-            </div>
-
-            <h3 class="modal-subtitulo">🎮 Un sector que sigue evolucionando</h3>
-            <p style="color:#64748b; line-height:1.8;">
-                Los esports combinan competición, entretenimiento y tecnología. Su futuro dependerá de que las organizaciones consigan crear proyectos sostenibles y mantener el interés de sus comunidades.
-            </p>
-        </div>
-    </div>
+<div id="hud">
+ <div id="speed" class="panel">0 <small>KM/H</small></div>
+ <div id="info" class="panel">VUELTA 1/3<br>POSICIÓN 1/5</div>
+ <div id="damage" class="panel">DAÑOS: 0/3</div>
+ <div id="message"></div>
+ <div id="controls">W/↑ acelerar · S/↓ frenar · A/← izquierda · D/→ derecha</div>
+ <div id="buttons">
+  <button onclick="changeCamera()">CÁMARA</button>
+  <button onclick="turbo()">TURBO ⚡</button>
+ </div>
 </div>
 
-
-<!-- VENTANA MODAL: NUEVAS TECNOLOGÍAS -->
-<div id="modal-tech">
-    <div class="modal-caja">
-
-        <button class="modal-cerrar" id="cerrar-tech" aria-label="Cerrar">×</button>
-
-        <div class="modal-hero">
-            <img src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=1200" alt="Tecnología gaming">
-            <div class="modal-hero-texto">
-                <span class="badge">Tecnología</span>
-                <h2>Nuevas tecnologías que están transformando los videojuegos</h2>
-                <div class="modal-meta">Por el equipo de InfoWorld • Lectura de 4 min</div>
-            </div>
-        </div>
-
-        <div class="modal-cuerpo">
-            <p class="intro-destacada">
-                La tecnología está cambiando la forma de crear y disfrutar de los videojuegos. Los gráficos, la inteligencia artificial y las nuevas plataformas ofrecen posibilidades que hace unos años parecían imposibles.
-            </p>
-
-            <h3 class="modal-subtitulo">🚀 Algunas tecnologías importantes</h3>
-
-            <div class="tech-grid">
-                <div class="tech-card">
-                    <div class="tech-icono">🎨</div>
-                    <h4>Gráficos más realistas</h4>
-                    <p>Los motores gráficos permiten crear escenarios detallados, iluminación avanzada y efectos visuales que hacen que los mundos de los videojuegos parezcan más reales.</p>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-icono">🤖</div>
-                    <h4>Inteligencia artificial</h4>
-                    <p>La inteligencia artificial puede ayudar a crear personajes que reaccionen de forma más natural y a desarrollar herramientas para los creadores de videojuegos.</p>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-icono">🥽</div>
-                    <h4>Realidad virtual</h4>
-                    <p>Los dispositivos de realidad virtual permiten entrar en entornos digitales y vivir experiencias más inmersivas.</p>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-icono">☁️</div>
-                    <h4>Juego en la nube</h4>
-                    <p>Algunas plataformas permiten jugar mediante internet sin tener que instalar el juego completo en el dispositivo.</p>
-                </div>
-            </div>
-
-            <h3 class="modal-subtitulo">🎮 ¿Cómo afecta esto a los jugadores?</h3>
-
-            <p style="color:#64748b; line-height:1.8; margin-bottom:18px;">
-                Estos avances ofrecen nuevas posibilidades, pero también pueden exigir dispositivos más potentes y conexiones a internet de mayor calidad. Por eso, no todos los jugadores pueden disfrutar de las mismas experiencias.
-            </p>
-
-            <div class="caja-espana">
-                <h4>Una industria en constante cambio</h4>
-                <p>
-                    Los videojuegos se han convertido en una parte importante del entretenimiento digital. La tecnología seguirá influyendo en su desarrollo, pero la creatividad y las ideas de quienes los crean continuarán siendo fundamentales.
-                </p>
-            </div>
-        </div>
-    </div>
+<div id="startScreen">
+ <div id="startBox">
+  <h1>🏎️ F1 TURBO RACING 3D</h1>
+  <p>Compite contra pilotos controlados por IA.</p>
+  <p>¡Cuidado con los choques! Tres impactos fuertes destruyen tu coche.</p>
+  <button onclick="startGame()">EMPEZAR CARRERA</button>
+ </div>
 </div>
 
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-<!-- VENTANA MODAL: FUTURO DEL GAMING -->
-<div id="modal-futuro">
-    <div class="modal-caja">
+// ESCENA
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91c5ed);
+scene.fog=new THREE.Fog(0x91c5ed,180,520);
 
-        <button class="modal-cerrar" id="cerrar-futuro" aria-label="Cerrar">×</button>
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1000);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+document.body.appendChild(renderer.domElement);
 
-        <div class="modal-hero">
-            <img src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=1200" alt="Futuro de los videojuegos">
-            <div class="modal-hero-texto">
-                <span class="badge">Futuro del gaming</span>
-                <h2>El futuro de los videojuegos: nuevas experiencias y formas de jugar</h2>
-                <div class="modal-meta">Por el equipo de InfoWorld • Lectura de 4 min</div>
-            </div>
-        </div>
+scene.add(new THREE.HemisphereLight(0xeaf5ff,0x40513a,2.1));
+const sun=new THREE.DirectionalLight(0xfff4df,3);
+sun.position.set(-90,140,80);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-180;
+sun.shadow.camera.right=180;
+sun.shadow.camera.top=180;
+sun.shadow.camera.bottom=-180;
+scene.add(sun);
 
-        <div class="modal-cuerpo">
-            <p class="intro-destacada">
-                El mundo del gaming no deja de cambiar. Cada año aparecen nuevas tecnologías, ideas y formas de disfrutar de los videojuegos. El futuro podría traer experiencias mucho más conectadas e inmersivas.
-            </p>
+// SUELO
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(900,900),
+ new THREE.MeshStandardMaterial({color:0x397d42,roughness:1})
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.3;
+ground.receiveShadow=true;
+scene.add(ground);
 
-            <h3 class="modal-subtitulo">🌐 Mundos cada vez más conectados</h3>
+// CIRCUITO
+const trackPoints=[
+ [0,0,115],[75,0,110],[135,0,65],[145,0,0],
+ [115,0,-75],[50,0,-120],[-35,0,-125],
+ [-115,0,-90],[-145,0,-25],[-125,0,55],
+ [-75,0,115]
+].map(p=>new THREE.Vector3(...p));
 
-            <div class="tech-grid">
-                <div class="tech-card">
-                    <div class="tech-icono">🌍</div>
-                    <h4>Universos compartidos</h4>
-                    <p>Los juegos online seguirán creando espacios donde personas de diferentes lugares puedan reunirse, competir y colaborar.</p>
-                </div>
+const track=new THREE.CatmullRomCurve3(trackPoints,true,'catmullrom',.45);
+const trackWidth=20;
+const segments=700;
+const trackLength=track.getLength();
 
-                <div class="tech-card">
-                    <div class="tech-icono">🥽</div>
-                    <h4>Experiencias inmersivas</h4>
-                    <p>La realidad virtual y otras tecnologías pueden hacer que los jugadores participen de formas nuevas dentro de los mundos digitales.</p>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-icono">🧠</div>
-                    <h4>Personajes más inteligentes</h4>
-                    <p>Los avances en inteligencia artificial pueden permitir personajes y situaciones que respondan mejor a las decisiones de los jugadores.</p>
-                </div>
-
-                <div class="tech-card">
-                    <div class="tech-icono">📱</div>
-                    <h4>Jugar en cualquier lugar</h4>
-                    <p>La conexión entre ordenadores, consolas y móviles puede facilitar que los jugadores continúen sus partidas en diferentes dispositivos.</p>
-                </div>
-            </div>
-
-            <h3 class="modal-subtitulo">🎮 Entonces, ¿cómo será jugar dentro de unos años?</h3>
-
-            <p style="color:#64748b; line-height:1.8; margin-bottom:22px;">
-                Lo más probable es que no exista una única forma de jugar. Habrá experiencias más inmersivas, partidas que podrán continuar en diferentes dispositivos y mundos capaces de reaccionar mejor a nuestras decisiones. Pero la tecnología por sí sola no hace bueno a un videojuego: las ideas, el diseño y la diversión seguirán siendo lo más importante.
-            </p>
-
-            <p style="color:#64748b; font-size:13px; margin-top:22px;">
-                Fuentes y lecturas relacionadas:
-                <a href="https://u-tad.com/tendencias-videojuegos/" target="_blank" rel="noopener noreferrer">U-tad</a> ·
-                <a href="https://clustervideojuegosmadrid.es/el-futuro-de-los-videojuegos/" target="_blank" rel="noopener noreferrer">Clúster del Videojuego de Madrid</a> ·
-                <a href="https://www.telefonica.com/es/sala-comunicacion/blog/realidad-virtual-futuro-videojuegos/" target="_blank" rel="noopener noreferrer">Telefónica</a> ·
-                <a href="https://games.lionbridge.com/es/blog/the-player-of-the-future/" target="_blank" rel="noopener noreferrer">Lionbridge Games</a> ·
-                <a href="https://salaamevents.com/el-futuro-del-gaming-una-mirada-profunda-a-la-innovacion-interactiva/" target="_blank" rel="noopener noreferrer">Salaam Events</a>.
-            </p>
-        </div>
-    </div>
-</div>
-
-
-<!-- PIE DE PÁGINA -->
-<footer>
-    © 2026 InfoWorld. Todos los derechos reservados.
-</footer>
-
-</div>
-
-
-<script>
-
-/* ENTRAR DESDE LA PANTALLA DE BIENVENIDA */
-function mostrarSeccion(nombre) {
-    document.getElementById('bienvenida').classList.add('oculta');
-    document.getElementById('contenido-sitio').style.display = 'block';
-
-    document.querySelectorAll('.pagina').forEach(p => {
-        p.classList.remove('activa');
-    });
-
-    if (nombre === 'gaming') {
-        document.getElementById('noticias').classList.add('activa');
-        document.getElementById('videojuegos').classList.add('activa');
-    } else {
-        document.getElementById(nombre).classList.add('activa');
-    }
-
-    document.querySelectorAll('nav a').forEach(a => {
-        a.classList.toggle('activo', a.dataset.pagina === nombre);
-    });
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+function getSide(t){
+ const tangent=track.getTangentAt((t%1+1)%1);
+ return new THREE.Vector3(-tangent.z,0,tangent.x).normalize();
+}
+function getTrackPos(t,lane=0){
+ return track.getPointAt((t%1+1)%1).addScaledVector(getSide(t),lane);
+}
+function getTrackAngle(t){
+ const d=track.getTangentAt((t%1+1)%1);
+ return Math.atan2(d.x,d.z);
 }
 
-document.getElementById('entrar-sobre').addEventListener('click', function() {
-    mostrarSeccion('sobre');
+// ASFALTO
+const verts=[],indices=[];
+for(let i=0;i<=segments;i++){
+ const t=i/segments,p=track.getPointAt(t),side=getSide(t);
+ for(const s of [-1,1]){
+  const v=p.clone().addScaledVector(side,s*trackWidth/2);
+  verts.push(v.x,.02,v.z);
+ }
+ if(i<segments){
+  const a=i*2;
+  indices.push(a,a+1,a+2,a+1,a+3,a+2);
+ }
+}
+const roadGeo=new THREE.BufferGeometry();
+roadGeo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+roadGeo.setIndex(indices);
+roadGeo.computeVertexNormals();
+const road=new THREE.Mesh(roadGeo,new THREE.MeshStandardMaterial({
+ color:0x252a30,roughness:.92,side:THREE.DoubleSide
+}));
+road.receiveShadow=true;
+scene.add(road);
+
+// PIANOS
+for(const side of [-1,1]){
+ for(let i=0;i<segments;i++){
+  const t=i/segments;
+  const p=getTrackPos(t,side*(trackWidth/2+.75));
+  const kerb=new THREE.Mesh(
+   new THREE.BoxGeometry(1.45,.22,1.35),
+   new THREE.MeshStandardMaterial({color:i%2?0xffffff:0xe3293c})
+  );
+  kerb.position.set(p.x,.16,p.z);
+  kerb.rotation.y=getTrackAngle(t);
+  kerb.receiveShadow=true;
+  scene.add(kerb);
+ }
+}
+
+// BARRERAS
+for(const side of [-1,1]){
+ for(let i=0;i<segments;i+=3){
+  const p=getTrackPos(i/segments,side*(trackWidth/2+3.1));
+  const barrier=new THREE.Mesh(
+   new THREE.BoxGeometry(3.2,1.05,.55),
+   new THREE.MeshStandardMaterial({color:i%2?0xe8e8e8:0xd52b3c})
+  );
+  barrier.position.set(p.x,.55,p.z);
+  barrier.rotation.y=getTrackAngle(i/segments);
+  barrier.castShadow=true;
+  scene.add(barrier);
+ }
+}
+
+// LÍNEA DE SALIDA
+const startLine=new THREE.Mesh(
+ new THREE.BoxGeometry(trackWidth,.04,2.5),
+ new THREE.MeshStandardMaterial({color:0xffffff})
+);
+const startPos=track.getPointAt(0);
+startLine.position.set(startPos.x,.08,startPos.z);
+startLine.rotation.y=getTrackAngle(0);
+scene.add(startLine);
+
+// ÁRBOLES
+function tree(x,z,s=1){
+ const g=new THREE.Group();
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.25,.35,2.5,8),
+  new THREE.MeshStandardMaterial({color:0x60402a})
+ );
+ trunk.position.y=1.25;
+ g.add(trunk);
+ const leaves=new THREE.Mesh(
+  new THREE.ConeGeometry(2,5,9),
+  new THREE.MeshStandardMaterial({color:0x17652e})
+ );
+ leaves.position.y=4.5;
+ g.add(leaves);
+ g.position.set(x,0,z);
+ g.scale.setScalar(s);
+ scene.add(g);
+}
+for(let i=0;i<115;i++){
+ const t=i/115,p=track.getPointAt(t),side=getSide(t);
+ for(const sign of [-1,1]){
+  const q=p.clone().addScaledVector(side,sign*(29+Math.random()*30));
+  tree(q.x,q.z,.65+Math.random()*.65);
+ }
+}
+
+// CARTELES
+for(let i=0;i<18;i++){
+ const t=i/18,p=getTrackPos(t,trackWidth/2+5);
+ const board=new THREE.Mesh(
+  new THREE.BoxGeometry(7,2,.25),
+  new THREE.MeshStandardMaterial({color:i%2?0x142c4b:0xe52b40})
+ );
+ board.position.set(p.x,2,p.z);
+ board.rotation.y=getTrackAngle(t);
+ scene.add(board);
+}
+
+// MATERIALES DE LOS F1
+const rubber=new THREE.MeshStandardMaterial({color:0x101114,roughness:.95});
+const carbon=new THREE.MeshStandardMaterial({color:0x171b20,metalness:.25,roughness:.5});
+const metal=new THREE.MeshStandardMaterial({color:0x929ba5,metalness:.8,roughness:.25});
+const glass=new THREE.MeshStandardMaterial({color:0x0b2637,metalness:.65,roughness:.16});
+const detail=new THREE.MeshStandardMaterial({color:0x11151a,metalness:.3,roughness:.45});
+
+function makeCar(color){
+ const car=new THREE.Group();
+ const paint=new THREE.MeshStandardMaterial({color,metalness:.48,roughness:.27});
+ const wheels=[];
+
+ function part(geo,mat,x,y,z){
+  const m=new THREE.Mesh(geo,mat);
+  m.position.set(x,y,z);
+  m.castShadow=true;
+  m.receiveShadow=true;
+  car.add(m);
+  return m;
+ }
+
+ // CHASIS Y PONTONES
+ part(new THREE.BoxGeometry(1.18,.48,3.8),carbon,0,.62,-.05);
+ part(new THREE.BoxGeometry(1.35,.34,1.9),paint,0,.67,-.15);
+ for(const s of [-1,1]){
+  part(new THREE.BoxGeometry(.62,.48,2.15),paint,s*.83,.62,-.35);
+  part(new THREE.BoxGeometry(.08,.15,1.6),carbon,s*1.12,.47,-.35);
+  part(new THREE.BoxGeometry(.08,.25,.65),detail,s*1.15,.77,.15);
+ }
+
+ // MORRO
+ const nose=part(new THREE.ConeGeometry(.48,3.1,4),paint,0,.57,2.55);
+ nose.rotation.x=-Math.PI/2;
+ nose.scale.set(1,.75,.7);
+ part(new THREE.BoxGeometry(.65,.16,1.4),paint,0,.49,3.45);
+
+ // ALERÓN DELANTERO
+ part(new THREE.BoxGeometry(2.65,.13,.48),carbon,0,.29,3.75);
+ part(new THREE.BoxGeometry(2.35,.1,.25),paint,0,.43,3.55);
+ for(const s of [-1,1]){
+  part(new THREE.BoxGeometry(.12,.28,.52),paint,s*1.2,.35,3.72);
+  part(new THREE.BoxGeometry(.1,.65,.14),carbon,s*.68,.55,3.15);
+ }
+
+ // COCKPIT Y HALO
+ part(new THREE.BoxGeometry(.82,.22,1.05),detail,0,.98,-.1);
+ const cockpit=part(new THREE.SphereGeometry(.48,20,12),glass,0,1.05,-.05);
+ cockpit.scale.set(1,.55,1.35);
+ part(new THREE.TorusGeometry(.52,.055,8,24,Math.PI),carbon,0,1.15,.02);
+ part(new THREE.BoxGeometry(.09,.42,.09),carbon,0,1.25,.4);
+ part(new THREE.BoxGeometry(.9,.07,.08),carbon,0,1.46,.4);
+
+ // TAPA MOTOR Y TOMA DE AIRE
+ part(new THREE.BoxGeometry(.65,.55,1.45),paint,0,.9,-1.05);
+ part(new THREE.BoxGeometry(.55,.28,.45),carbon,0,1.25,-.8);
+ part(new THREE.BoxGeometry(.72,.12,.55),detail,0,1.38,-.75);
+
+ // ALERÓN TRASERO
+ part(new THREE.BoxGeometry(2.35,.14,.5),paint,0,1.2,-2.05);
+ part(new THREE.BoxGeometry(2.15,.1,.28),carbon,0,1.38,-2.12);
+ for(const s of [-1,1]){
+  part(new THREE.BoxGeometry(.12,.65,.16),carbon,s*.72,.93,-2);
+  part(new THREE.BoxGeometry(.13,.5,.5),paint,s*1.1,1.05,-2.02);
+ }
+
+ // RUEDAS Y LLANTAS
+ for(const x of [-1,1]){
+  for(const z of [-1.35,1.35]){
+   const radius=z<0?.58:.53;
+   const w=new THREE.Mesh(
+    new THREE.CylinderGeometry(radius,radius,.42,28),rubber
+   );
+   w.rotation.z=Math.PI/2;
+   w.position.set(x*1.05,.53,z);
+   w.castShadow=true;
+   car.add(w);
+   wheels.push(w);
+
+   const rim=new THREE.Mesh(
+    new THREE.CylinderGeometry(.29,.29,.44,24),metal
+   );
+   rim.rotation.z=Math.PI/2;
+   rim.position.copy(w.position);
+   car.add(rim);
+
+   const hub=new THREE.Mesh(
+    new THREE.CylinderGeometry(.1,.1,.46,16),carbon
+   );
+   hub.rotation.z=Math.PI/2;
+   hub.position.copy(w.position);
+   car.add(hub);
+  }
+ }
+
+ // SUSPENSIÓN
+ for(const x of [-1,1]){
+  for(const z of [-1.35,1.35]){
+   const arm=part(new THREE.CylinderGeometry(.035,.035,1.25,8),
+    carbon,x*.55,.57,z);
+   arm.rotation.z=Math.PI/2;
+  }
+ }
+
+ // ESCAPE Y LUZ TRASERA
+ part(new THREE.CylinderGeometry(.09,.12,.45,12),metal,0,.65,-2.15);
+ part(new THREE.BoxGeometry(.55,.12,.08),
+  new THREE.MeshStandardMaterial({color:0xff1525,emissive:0x8a0000}),
+  0,.75,-2.2);
+
+ // PIEZAS QUE SE PUEDEN PERDER
+ const damageParts={front:[],left:[],right:[],rear:[]};
+ for(const m of car.children){
+  if(m.position.z>3.3)damageParts.front.push(m);
+  if(m.position.x<-.95 && m.position.z<.5)damageParts.left.push(m);
+  if(m.position.x>.95 && m.position.z<.5)damageParts.right.push(m);
+  if(m.position.z< -1.9)damageParts.rear.push(m);
+ }
+
+ car.userData={wheels,damageParts};
+ return car;
+}
+
+// COCHES Y RIVALES
+const player=makeCar(0xe52535);
+scene.add(player);
+
+const rivals=[
+ {car:makeCar(0x1675ed),t:.018,lane:-4,speed:57,targetSpeed:62,think:0,phase:0,targetLane:-4},
+ {car:makeCar(0xffd12e),t:.043,lane:4,speed:63,targetSpeed:68,think:0,phase:2,targetLane:4},
+ {car:makeCar(0xe9e9e9),t:.068,lane:-2,speed:54,targetSpeed:59,think:0,phase:4,targetLane:-2},
+ {car:makeCar(0x16a36a),t:.09,lane:2,speed:66,targetSpeed:70,think:0,phase:6,targetLane:2}
+];
+rivals.forEach(r=>scene.add(r.car));
+    // ESTADO DEL JUEGO
+let playing=false;
+let gameOver=false;
+let speed=0;
+let progress=0;
+let lane=0;
+let turboTime=0;
+let cameraMode=0;
+let laps=1;
+let damage=0;
+let collisionCooldown=0;
+const keys={};
+const clock=new THREE.Clock();
+
+function clamp(v,min,max){
+ return Math.max(min,Math.min(max,v));
+}
+
+function placeCar(car,t,offset){
+ const p=getTrackPos(t,offset);
+ car.position.set(p.x,.12,p.z);
+ car.rotation.y=getTrackAngle(t);
+}
+
+function showMessage(msg){
+ const el=document.getElementById('message');
+ el.textContent=msg;
+ setTimeout(()=>{
+  if(el.textContent===msg)el.textContent='';
+ },1400);
+}
+
+// INICIO
+window.startGame=function(){
+ if(playing)return;
+ playing=true;
+ gameOver=false;
+ document.getElementById('startScreen').style.display='none';
+ showMessage('¡A CORRER!');
+};
+
+window.changeCamera=function(){
+ cameraMode=(cameraMode+1)%3;
+ showMessage(['CÁMARA TRASERA','VISTA CAPÓ','CÁMARA LEJANA'][cameraMode]);
+};
+
+window.turbo=function(){
+ if(playing&&!gameOver&&turboTime<=0){
+  turboTime=3;
+  showMessage('¡TURBO!');
+ }
+};
+
+window.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ keys[k]=true;
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
 });
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 
-document.getElementById('entrar-gaming').addEventListener('click', function() {
-    mostrarSeccion('gaming');
-});
+// DAÑOS DEL COCHE
+function damageCar(zone){
+ const list=player.userData.damageParts[zone];
+ if(!list||!list.length)return;
 
-document.getElementById('entrar-actualidad').addEventListener('click', function() {
-    mostrarSeccion('actualidad');
-});
+ const amount=Math.max(1,Math.ceil(list.length*.35));
+ for(let i=0;i<amount;i++){
+  const part=list.shift();
+  if(part)part.visible=false;
+ }
+}
 
+function createExplosion(){
+ const particles=[];
+ const material=new THREE.MeshStandardMaterial({
+  color:0xff6a00,
+  emissive:0xff3300,
+  emissiveIntensity:2
+ });
 
-/* CAMBIAR ENTRE SECCIONES */
-document.querySelectorAll('nav a').forEach(enlace => {
-    enlace.addEventListener('click', function() {
-        mostrarSeccion(this.dataset.pagina);
-    });
-});
+ for(let i=0;i<45;i++){
+  const p=new THREE.Mesh(
+   new THREE.SphereGeometry(.12+Math.random()*.18,8,8),
+   material
+  );
+  p.position.copy(player.position);
+  p.position.y+=.8+Math.random();
+  scene.add(p);
 
+  particles.push({
+   mesh:p,
+   velocity:new THREE.Vector3(
+    (Math.random()-.5)*15,
+    Math.random()*13,
+    (Math.random()-.5)*15
+   ),
+   life:1.8+Math.random()
+  });
+ }
 
-/* VOLVER A LA PANTALLA DE INICIO */
-document.querySelectorAll('[data-volver-inicio]').forEach(boton => {
-    boton.addEventListener('click', function() {
-        document.getElementById('contenido-sitio').style.display = 'none';
-        document.getElementById('bienvenida').classList.remove('oculta');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-});
+ const fire=new THREE.PointLight(0xff5a00,9,40);
+ fire.position.copy(player.position);
+ fire.position.y+=2;
+ scene.add(fire);
 
+ let elapsed=0;
+ function animateExplosion(){
+  const dt=.025;
+  elapsed+=dt;
 
-/* MODAL ESPORTS */
-const modalEsports = document.getElementById('modal-esports');
+  particles.forEach(p=>{
+   p.mesh.position.addScaledVector(p.velocity,dt);
+   p.velocity.y-=9*dt;
+   p.life-=dt;
+   p.mesh.scale.multiplyScalar(.985);
+   if(p.life<=0)scene.remove(p.mesh);
+  });
 
-document.getElementById('abrir-esports').addEventListener('click', function(e) {
-    e.preventDefault();
-    modalEsports.classList.add('abierto');
-});
+  fire.intensity=Math.max(0,9-elapsed*5);
 
-document.getElementById('cerrar-esports').addEventListener('click', function() {
-    modalEsports.classList.remove('abierto');
-});
+  if(elapsed<2.2)requestAnimationFrame(animateExplosion);
+  else{
+   scene.remove(fire);
+   particles.forEach(p=>scene.remove(p.mesh));
+  }
+ }
+ animateExplosion();
+}
 
-modalEsports.addEventListener('click', function(e) {
-    if (e.target === modalEsports) {
-        modalEsports.classList.remove('abierto');
+function crash(zone){
+ if(collisionCooldown>0||gameOver)return;
+
+ collisionCooldown=1.5;
+ damage++;
+ speed*=.48;
+ damageCar(zone);
+
+ document.getElementById('damage').textContent='DAÑOS: '+damage+'/3';
+
+ if(damage>=3){
+  gameOver=true;
+  playing=false;
+  player.visible=false;
+  createExplosion();
+  showMessage('¡BOOM! COCHE DESTRUIDO');
+
+  setTimeout(()=>{
+   document.getElementById('startBox').innerHTML=`
+    <h1>💥 COCHE DESTRUIDO</h1>
+    <p>Has sufrido tres impactos fuertes.</p>
+    <button onclick="location.reload()">VOLVER A CORRER</button>`;
+   document.getElementById('startScreen').style.display='flex';
+  },2300);
+ }else{
+  showMessage('¡CHOQUE! DAÑO '+damage+'/3');
+ }
+}
+
+function impactZone(rival){
+ const dx=rival.car.position.x-player.position.x;
+ const dz=rival.car.position.z-player.position.z;
+
+ const local=new THREE.Vector3(dx,0,dz);
+ local.applyAxisAngle(new THREE.Vector3(0,1,0),-player.rotation.y);
+
+ if(local.z>.7)return 'front';
+ if(local.z<-.7)return 'rear';
+ return local.x<0?'left':'right';
+}
+
+// DIFERENCIA DE DISTANCIA EN LA PISTA
+function trackDifference(a,b){
+ let d=a-b;
+ if(d>.5)d-=1;
+ if(d<-.5)d+=1;
+ return d*trackLength;
+}
+
+// EVITAR QUE LOS RIVALES SE ATRAVIESEN
+function avoidOtherRivals(r,dt){
+ for(const other of rivals){
+  if(other===r)continue;
+
+  const longitudinal=trackDifference(other.t,r.t);
+  const lateral=other.lane-r.lane;
+
+  if(Math.abs(longitudinal)<8 && Math.abs(lateral)<3.2){
+   r.targetLane+=(lateral>=0?-1:1)*2.5*dt;
+   r.targetLane=clamp(r.targetLane,-7.3,7.3);
+   r.targetSpeed=Math.min(r.targetSpeed,other.speed-2);
+  }
+ }
+}
+
+// IA INDEPENDIENTE
+function updateAI(r,dt){
+ r.think-=dt;
+
+ if(r.think<=0){
+  r.think=1.5+Math.random()*3.5;
+  r.targetSpeed=48+Math.random()*25;
+  r.targetLane=(Math.random()-.5)*12;
+ }
+
+ // Acelera y frena de forma independiente
+ const difference=r.targetSpeed-r.speed;
+ r.speed+=clamp(difference,-13*dt,9*dt);
+
+ // Evita rivales y busca otra trazada
+ avoidOtherRivals(r,dt);
+
+ r.lane=THREE.MathUtils.damp(r.lane,r.targetLane,1.5,dt);
+ r.lane=clamp(r.lane,-7.4,7.4);
+
+ // Avanza con su propia velocidad
+ r.t=(r.t+r.speed*dt/trackLength)%1;
+
+ // Movimiento suave de las ruedas
+ r.car.userData.wheels.forEach(w=>{
+  w.rotation.x+=r.speed*dt*1.8;
+ });
+
+ placeCar(r.car,r.t,r.lane);
+}
+
+// COLISIONES ENTRE COCHES
+function resolvePair(a,b,isPlayer){
+ const longitudinal=trackDifference(b.t,a.t);
+ const lateral=b.lane-a.lane;
+
+ // Dimensiones aproximadas del F1
+ const halfLength=2.5;
+ const halfWidth=1.35;
+
+ if(Math.abs(longitudinal)>=halfLength*2 ||
+    Math.abs(lateral)>=halfWidth*2){
+  return;
+ }
+
+ // Cuánto se solapan
+ const overlapSide=halfWidth*2-Math.abs(lateral);
+ const overlapFront=halfLength*2-Math.abs(longitudinal);
+
+ // Separación lateral prioritaria
+ if(overlapSide<overlapFront){
+  let direction;
+
+  if(Math.abs(lateral)<.05){
+   direction=(rivals.indexOf(b)%2===0)?1:-1;
+  }else{
+   direction=Math.sign(lateral);
+  }
+
+  const push=overlapSide/2+.08;
+  a.lane-=direction*push;
+  b.lane+=direction*push;
+ }else{
+  // Si el golpe es frontal, separar longitudinalmente
+  const direction=longitudinal>=0?1:-1;
+  const push=overlapFront/2+.08;
+
+  a.t=(a.t-direction*push/trackLength+1)%1;
+  b.t=(b.t+direction*push/trackLength)%1;
+ }
+
+ // Frenada por contacto
+ if(isPlayer){
+  speed=Math.max(0,speed-13);
+  b.speed=Math.max(25,b.speed-9);
+
+  if(collisionCooldown<=0){
+   crash(impactZone(b));
+  }
+ }else{
+  a.speed=Math.max(25,a.speed-5);
+  b.speed=Math.max(25,b.speed-5);
+ }
+
+ // Mantener los coches dentro de la pista
+ a.lane=clamp(a.lane,-7.5,7.5);
+ b.lane=clamp(b.lane,-7.5,7.5);
+
+ placeCar(a.car,a.t,a.lane);
+ placeCar(b.car,b.t,b.lane);
+}
+
+function checkCollisions(){
+ // Jugador contra cada rival
+ for(const r of rivals){
+  resolvePair(
+   {car:player,t:progress,lane:lane},
+   r,
+   true
+  );
+
+  // Recuperar la posición corregida del jugador
+  // después de la separación
+  progress=player===null?progress:progress;
+ }
+
+ // Rivales entre sí
+ for(let i=0;i<rivals.length;i++){
+  for(let j=i+1;j<rivals.length;j++){
+   resolvePair(rivals[i],rivals[j],false);
+  }
+ }
+}
+
+// CÁMARA
+function updateCamera(dt){
+ const angle=player.rotation.y;
+ let offset;
+
+ if(cameraMode===0)offset=new THREE.Vector3(0,5.2,-10.5);
+ else if(cameraMode===1)offset=new THREE.Vector3(0,1.65,1.25);
+ else offset=new THREE.Vector3(0,10,-19);
+
+ offset.applyAxisAngle(new THREE.Vector3(0,1,0),angle);
+ const target=player.position.clone().add(offset);
+
+ camera.position.lerp(target,1-Math.pow(.001,dt));
+
+ const look=player.position.clone();
+ look.y+=cameraMode===1?1.5:1;
+
+ if(cameraMode===1){
+  const forward=new THREE.Vector3(0,0,13);
+  forward.applyAxisAngle(new THREE.Vector3(0,1,0),angle);
+  look.add(forward);
+ }
+
+ camera.lookAt(look);
+}
+
+// HUD
+function updateHUD(){
+ document.getElementById('speed').innerHTML=
+  Math.round(speed*3.6)+' <small>KM/H</small>';
+
+ let position=1;
+ for(const r of rivals){
+  let d=r.t-progress;
+  if(d<-.5)d+=1;
+  if(d>.5)d-=1;
+  if(d>0)position++;
+ }
+
+ document.getElementById('info').innerHTML=
+  'VUELTA '+laps+'/3<br>POSICIÓN '+position+'/5';
+}
+
+// BUCLE PRINCIPAL
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+
+ if(playing&&!gameOver){
+  const accelerate=keys.w||keys.arrowup;
+  const brake=keys.s||keys.arrowdown;
+  const left=keys.a||keys.arrowleft;
+  const right=keys.d||keys.arrowright;
+
+  // ACELERACIÓN DEL JUGADOR
+  if(accelerate)speed+=27*dt;
+  else speed-=7*dt;
+
+  if(brake)speed-=42*dt;
+
+  if(turboTime>0){
+   speed+=19*dt;
+   turboTime-=dt;
+  }
+
+  speed=clamp(speed,0,88);
+
+  // DIRECCIÓN
+  const steering=(right?1:0)-(left?1:0);
+  lane+=steering*(.9+speed*.018)*dt;
+
+  // LÍMITES DE PISTA
+  const oldLane=lane;
+  lane=clamp(lane,-7.5,7.5);
+
+  if(oldLane!==lane && collisionCooldown<=0){
+   speed*=.75;
+   crash(oldLane>0?'right':'left');
+  }
+
+  // AVANCE
+  progress=(progress+speed*dt/trackLength)%1;
+
+  // VUELTAS
+  if(progress<.02 && speed>0 && !window.justCrossed){
+   if(distance>trackLength*.8){
+    laps++;
+    if(laps>3){
+     playing=false;
+     showMessage('🏆 ¡HAS GANADO!');
+     setTimeout(()=>{
+      document.getElementById('startBox').innerHTML=`
+       <h1>🏆 ¡VICTORIA!</h1>
+       <p>Has terminado las tres vueltas.</p>
+       <button onclick="location.reload()">OTRA CARRERA</button>`;
+      document.getElementById('startScreen').style.display='flex';
+     },1800);
+    }else{
+     showMessage('¡VUELTA '+laps+'!');
     }
+    distance=0;
+   }
+   window.justCrossed=true;
+  }
+
+  if(progress>.1)window.justCrossed=false;
+  distance+=speed*dt;
+
+  // POSICIONES
+  placeCar(player,progress,lane);
+  player.userData.wheels.forEach(w=>w.rotation.x+=speed*dt*1.8);
+
+  // IA
+  rivals.forEach(r=>updateAI(r,dt));
+
+  // COLISIONES
+  if(collisionCooldown>0)collisionCooldown-=dt;
+  checkCollisions();
+
+  // CÁMARA Y HUD
+  updateCamera(dt);
+  updateHUD();
+
+ }else if(!playing&&!gameOver){
+  const t=clock.elapsedTime*.12;
+  camera.position.set(Math.sin(t)*190,95,Math.cos(t)*190);
+  camera.lookAt(0,0,0);
+ }
+
+ renderer.render(scene,camera);
+}
+animate();
+
+// AJUSTAR PANTALLA
+window.addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
-
-
-/* MODAL NUEVAS TECNOLOGÍAS */
-const modalTech = document.getElementById('modal-tech');
-
-document.getElementById('abrir-tech').addEventListener('click', function(e) {
-    e.preventDefault();
-    modalTech.classList.add('abierto');
-});
-
-document.getElementById('cerrar-tech').addEventListener('click', function() {
-    modalTech.classList.remove('abierto');
-});
-
-modalTech.addEventListener('click', function(e) {
-    if (e.target === modalTech) {
-        modalTech.classList.remove('abierto');
-    }
-});
-
-
-/* MODAL FUTURO DEL GAMING */
-const modalFuturo = document.getElementById('modal-futuro');
-
-document.getElementById('abrir-futuro').addEventListener('click', function(e) {
-    e.preventDefault();
-    modalFuturo.classList.add('abierto');
-});
-
-document.getElementById('cerrar-futuro').addEventListener('click', function() {
-    modalFuturo.classList.remove('abierto');
-});
-
-modalFuturo.addEventListener('click', function(e) {
-    if (e.target === modalFuturo) {
-        modalFuturo.classList.remove('abierto');
-    }
-});
-
 </script>
-
 </body>
 </html>
