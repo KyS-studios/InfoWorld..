@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F1 Turbo Racing</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101522;color:white;
+ font-family:Arial,sans-serif;text-align:center;overflow:hidden
+}
+h1{margin:12px;color:#ff3030;font-style:italic}
+#game{
+ display:block;margin:auto;background:#202b35;
+ width:min(100vw,1000px);height:70vh;
+ border:3px solid #444;border-radius:12px
+}
+.hud{
+ display:flex;justify-content:center;gap:25px;
+ flex-wrap:wrap;font-size:17px;margin:10px
+}
+button{
+ background:#e52d35;color:white;border:0;
+ padding:12px 20px;border-radius:8px;
+ font-weight:bold;cursor:pointer;margin:5px
+}
+button:hover{background:#ff5555}
+#message{font-size:20px;font-weight:bold;margin:8px}
+.controls{font-size:13px;color:#bbb}
+</style>
+</head>
+<body>
+
+<h1>🏎️ F1 TURBO RACING</h1>
+
+<div class="hud">
+ <div>🏆 Puntos: <span id="score">0</span></div>
+ <div>⚡ Turbo: <span id="turbo">100</span>%</div>
+ <div>🚀 Velocidad: <span id="speed">0</span> km/h</div>
+</div>
+
+<canvas id="game" width="1000" height="600"></canvas>
+
+<div id="message">¡Prepárate para la carrera!</div>
+
+<button onclick="startGame()">▶ JUGAR</button>
+<button onclick="changeCamera()">🎥 CAMBIAR CÁMARA</button>
+<button onclick="activateTurbo()">⚡ TURBO</button>
+
+<div class="controls">
+ Controles: ← → o A/D para girar · ↑ o W para acelerar · ↓ o S para frenar
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let playing=false;
+let score=0;
+let speed=0;
+let turbo=100;
+let camera=0;
+let playerX=0;
+let roadOffset=0;
+let enemies=[];
+let keys={};
+let turboActive=false;
+let lastTime=0;
+let spawnTimer=0;
+
+document.addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+});
+document.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+
+function startGame(){
+ playing=true;
+ score=0;
+ speed=0;
+ turbo=100;
+ playerX=0;
+ enemies=[];
+ roadOffset=0;
+ spawnTimer=0;
+ turboActive=false;
+ document.getElementById("message").textContent="¡A CORRER!";
+ lastTime=performance.now();
+ requestAnimationFrame(loop);
+}
+
+function changeCamera(){
+ camera=1-camera;
+}
+
+function activateTurbo(){
+ if(turbo>0 && playing)turboActive=true;
+}
+
+function drawRoad(){
+ const w=canvas.width,h=canvas.height;
+ ctx.fillStyle="#287a39";
+ ctx.fillRect(0,0,w,h);
+
+ // Carretera en perspectiva
+ ctx.fillStyle="#333840";
+ ctx.beginPath();
+ ctx.moveTo(420,180);
+ ctx.lineTo(580,180);
+ ctx.lineTo(950,600);
+ ctx.lineTo(50,600);
+ ctx.closePath();
+ ctx.fill();
+
+ // Bordes
+ ctx.strokeStyle="white";
+ ctx.lineWidth=7;
+ ctx.beginPath();
+ ctx.moveTo(420,180);ctx.lineTo(50,600);
+ ctx.moveTo(580,180);ctx.lineTo(950,600);
+ ctx.stroke();
+
+ // Líneas rojas y blancas
+ for(let i=0;i<12;i++){
+  let y=((i*65+roadOffset)%420)+180;
+  let t=(y-180)/420;
+  let x1=420-t*370;
+  let x2=580+t*370;
+  ctx.fillStyle=i%2?"white":"#e52d35";
+  ctx.fillRect(x1-8,y,12,25+t*30);
+  ctx.fillRect(x2-4,y,12,25+t*30);
+ }
+
+ // Línea central
+ ctx.strokeStyle="white";
+ ctx.lineWidth=5;
+ ctx.setLineDash([25,25]);
+ ctx.lineDashOffset=-roadOffset;
+ ctx.beginPath();
+ ctx.moveTo(500,180);ctx.lineTo(500,600);
+ ctx.stroke();
+ ctx.setLineDash([]);
+}
+
+function drawCar(x,y,scale,color){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(scale,scale);
+
+ // Ruedas
+ ctx.fillStyle="#111";
+ ctx.fillRect(-42,-15,17,40);
+ ctx.fillRect(25,-15,17,40);
+ ctx.fillRect(-42,45,17,40);
+ ctx.fillRect(25,45,17,40);
+
+ // Alerón
+ ctx.fillStyle="#111";
+ ctx.fillRect(-52,-25,104,13);
+ ctx.fillRect(-45,105,90,12);
+
+ // Carrocería
+ ctx.fillStyle=color;
+ ctx.beginPath();
+ ctx.moveTo(-25,105);
+ ctx.lineTo(-34,25);
+ ctx.lineTo(-24,-30);
+ ctx.lineTo(-12,-65);
+ ctx.lineTo(12,-65);
+ ctx.lineTo(24,-30);
+ ctx.lineTo(34,25);
+ ctx.lineTo(25,105);
+ ctx.closePath();
+ ctx.fill();
+
+ // Cabina
+ ctx.fillStyle="#101b29";
+ ctx.beginPath();
+ ctx.ellipse(0,10,17,28,0,0,Math.PI*2);
+ ctx.fill();
+
+ // Detalles
+ ctx.fillStyle="#ffe34a";
+ ctx.fillRect(-8,-55,16,7);
+ ctx.fillStyle="white";
+ ctx.fillRect(-24,70,48,5);
+ ctx.restore();
+}
+
+function spawnEnemy(){
+ let lane=Math.random()*2-1;
+ enemies.push({x:lane*0.65,y:210,color:["#147bff","#ffbd25","#a34aff"][Math.floor(Math.random()*3)]});
+}
+
+function drawEnemy(e){
+ let y=e.y;
+ let perspective=(y-180)/420;
+ let x=500+e.x*370*perspective;
+ drawCar(x,y,0.25+perspective*0.55,e.color);
+}
+
+function draw(){
+ drawRoad();
+
+ // Rivales
+ enemies.forEach(drawEnemy);
+
+ let carY=camera===0?465:520;
+ let carScale=camera===0?0.65:0.5;
+ let carX=500+playerX*250;
+ drawCar(carX,carY,carScale,"#e52232");
+
+ // Turbo visual
+ if(turboActive){
+  ctx.fillStyle="#ffae00";
+  ctx.beginPath();
+  ctx.moveTo(carX-12,carY+70);
+  ctx.lineTo(carX,carY+125+Math.random()*20);
+  ctx.lineTo(carX+12,carY+70);
+  ctx.fill();
+ }
+
+ if(camera===1){
+  ctx.fillStyle="rgba(0,0,0,.4)";
+  ctx.fillRect(10,10,150,30);
+  ctx.fillStyle="white";
+  ctx.fillText("CÁMARA ALTA",20,30);
+ }
+}
+
+function update(dt){
+ if(keys["arrowup"]||keys["w"])speed+=0.12*dt;
+ else speed-=0.035*dt;
+
+ if(keys["arrowdown"]||keys["s"])speed-=0.15*dt;
+ speed=Math.max(0,Math.min(220,speed));
+
+ if(keys["arrowleft"]||keys["a"])playerX-=0.004*dt;
+ if(keys["arrowright"]||keys["d"])playerX+=0.004*dt;
+ playerX=Math.max(-1.3,Math.min(1.3,playerX));
+
+ if(turboActive && turbo>0){
+  speed=Math.min(280,speed+0.2*dt);
+  turbo-=0.08*dt;
+  if(turbo<=0)turboActive=false;
+ }else{
+  turbo=Math.min(100,turbo+0.015*dt);
+ }
+
+ roadOffset=(roadOffset+speed*dt*0.035)%420;
+
+ spawnTimer+=dt;
+ if(spawnTimer>1500){
+  spawnEnemy();
+  spawnTimer=0;
+ }
+
+ enemies.forEach(e=>{
+  e.y+=speed*dt*0.004;
+ });
+
+ enemies=enemies.filter(e=>e.y<650);
+
+ // Colisiones
+ for(let e of enemies){
+  if(e.y>420 && e.y<530 && Math.abs(e.x*0.65-playerX)<0.23){
+   playing=false;
+   document.getElementById("message").textContent="💥 ¡Choque! Pulsa JUGAR para volver a intentarlo.";
+  }
+ }
+
+ score+=Math.floor(speed*dt/1000);
+}
+
+function loop(time){
+ if(!playing)return;
+ let dt=Math.min(time-lastTime,40);
+ lastTime=time;
+ update(dt);
+ draw();
+
+ document.getElementById("score").textContent=score;
+ document.getElementById("speed").textContent=Math.floor(speed);
+ document.getElementById("turbo").textContent=Math.floor(turbo);
+
+ requestAnimationFrame(loop);
+}
+
+draw();
+</script>
+</body>
+</html>
