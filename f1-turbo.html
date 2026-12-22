@@ -11,7 +11,7 @@ body{margin:0;overflow:hidden;background:#080d15;font-family:Arial,sans-serif;co
 canvas{display:block}
 #ui{position:fixed;inset:0;pointer-events:none}
 #back{
- position:absolute;top:17px;left:17px;pointer-events:auto;
+ position:fixed;top:17px;left:17px;pointer-events:auto;z-index:10002;
  background:#101c2c;color:white;border:1px solid #71849b;
  padding:12px 17px;border-radius:10px;text-decoration:none;
  font-weight:900;font-size:13px;box-shadow:0 4px 15px #0008;
@@ -70,8 +70,6 @@ canvas{display:block}
 <body>
 
 <div id="ui">
- <a id="back" href="InfoWorld.html#videojuegos">← VOLVER A LOS JUEGOS</a>
-
  <div id="hud">
   <div id="speed">0 <small>KM/H</small></div>
   <div class="hudline" id="lap">VUELTA 1 / 3</div>
@@ -99,8 +97,40 @@ canvas{display:block}
  </div>
 </div>
 
+<a id="back" href="InfoWorld.html#videojuegos">← VOLVER A LOS JUEGOS</a>
+
+<script>
+// Errores visibles: antes un fallo al cargar Three.js dejaba el botón sin funcionar.
+window.addEventListener('error', event => {
+  const panel = document.getElementById('panel');
+  if (panel) {
+    let error = document.getElementById('startup-error');
+    if (!error) { error = document.createElement('p'); error.id = 'startup-error'; error.style.cssText = 'color:#ff8585;font-weight:bold;overflow-wrap:anywhere'; panel.appendChild(error); }
+    error.textContent = 'ERROR AL INICIAR: ' + (event.message || 'Error de JavaScript');
+  }
+});
+window.addEventListener('unhandledrejection', event => {
+  const panel = document.getElementById('panel');
+  if (panel) {
+    let error = document.getElementById('startup-error');
+    if (!error) { error = document.createElement('p'); error.id = 'startup-error'; error.style.cssText = 'color:#ff8585;font-weight:bold;overflow-wrap:anywhere'; panel.appendChild(error); }
+    error.textContent = 'NO SE PUDO CARGAR EL MOTOR 3D: ' + String(event.reason?.message || event.reason || 'Error desconocido');
+  }
+});
+</script>
+
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+// Dos CDN de respaldo: si jsDelivr falla, intenta unpkg.
+let THREE;
+try {
+  THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (firstError) {
+  try {
+    THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+  } catch (secondError) {
+    throw new Error('No se pudo descargar Three.js. Comprueba tu conexión a Internet y abre el juego desde un servidor web. ' + secondError.message);
+  }
+}
 
 /* =====================================================
    CONFIGURACIÓN GENERAL
@@ -956,6 +986,7 @@ function updateHUD(){
 ===================================================== */
 
 function resetGame(){
+ for(const key in keys) keys[key]=false;
  playerDistance=0;
  playerLane=0;
  playerSpeed=0;
@@ -1042,6 +1073,7 @@ function animate(){
 
 camera.position.set(0,12,25);
 camera.lookAt(0,0,0);
+updateHUD();
 animate();
 
 /* =====================================================
