@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pong - InfoWorld</title>
+<title>Pong 2 Jugadores - InfoWorld</title>
 
 <style>
 * {
@@ -38,7 +38,7 @@ h1 span {
 }
 
 .panel {
-    max-width: 720px;
+    max-width: 760px;
     margin: auto;
     padding: 25px;
     background: rgba(255,255,255,.07);
@@ -61,8 +61,12 @@ h1 span {
     border-radius: 10px;
 }
 
-.info strong {
-    color: #75adff;
+.jugador1 {
+    color: #45d9ff !important;
+}
+
+.jugador2 {
+    color: #ff6b91 !important;
 }
 
 #pongCanvas {
@@ -92,20 +96,10 @@ button:hover {
     background: #4592ff;
 }
 
-.controles {
-    margin-top: 15px;
-}
-
-.controles button {
-    width: 90px;
-    font-size: 22px;
-    touch-action: none;
-}
-
 .instrucciones {
     color: #b9c9e5;
     font-size: 14px;
-    line-height: 1.7;
+    line-height: 1.8;
     margin-top: 22px;
 }
 
@@ -120,92 +114,164 @@ button:hover {
 .volver:hover {
     text-decoration: underline;
 }
+
+@media(max-width:500px) {
+    .panel {
+        padding: 12px;
+    }
+
+    h1 {
+        font-size: 30px;
+    }
+}
 </style>
 </head>
 
 <body>
 
-<h1>🎮 <span>Pong</span></h1>
+<h1>🎮 <span>Pong 2 Jugadores</span></h1>
 <p class="subtitulo">Un videojuego de InfoWorld</p>
 
 <div class="panel">
 
     <div class="info">
-        <div>Puntuación: <strong id="puntuacion">0</strong></div>
-        <div id="estadoPong">Pulsa comenzar para jugar</div>
+
+        <div>
+            <span class="jugador1">JUGADOR 1</span><br>
+            Puntos: <strong id="puntos1">0</strong>
+        </div>
+
+        <div id="estadoPong">
+            Pulsa comenzar para jugar
+        </div>
+
+        <div>
+            <span class="jugador2">JUGADOR 2</span><br>
+            Puntos: <strong id="puntos2">0</strong>
+        </div>
+
     </div>
 
     <canvas id="pongCanvas" width="600" height="400"></canvas>
 
-    <button id="botonInicio">Comenzar</button>
+    <button id="botonInicio">Comenzar partida</button>
 
-    <div class="controles">
-        <button id="moverIzquierda">⬅️</button>
-        <button id="moverDerecha">➡️</button>
+    <div class="instrucciones">
+
+        <p>
+            <span class="jugador1">JUGADOR 1:</span>
+            A (izquierda) y D (derecha)
+        </p>
+
+        <p>
+            <span class="jugador2">JUGADOR 2:</span>
+            Flecha izquierda y flecha derecha
+        </p>
+
+        <p>🏆 Gana el primero que consiga 5 puntos.</p>
+
     </div>
-
-    <p class="instrucciones">
-        Usa las flechas izquierda y derecha del teclado para mover la pala.
-        En móvil, mantén pulsados los botones.
-        ¡No dejes que la bola caiga!
-    </p>
 
 </div>
 
 <a class="volver" href="index.html">← Volver a InfoWorld</a>
 
 <script>
+
 const canvas = document.getElementById("pongCanvas");
 const ctx = canvas.getContext("2d");
 
-const puntuacionElemento = document.getElementById("puntuacion");
+const puntos1Elemento = document.getElementById("puntos1");
+const puntos2Elemento = document.getElementById("puntos2");
 const estadoElemento = document.getElementById("estadoPong");
 const botonInicio = document.getElementById("botonInicio");
 
-// CONFIGURACIÓN DE VELOCIDAD
-const VELOCIDAD_INICIAL = 3;
-const VELOCIDAD_MAXIMA = 12;
+const META = 5;
 
-// PALA
-let pala = {
-    x: canvas.width / 2 - 50,
-    y: canvas.height - 30,
+const VELOCIDAD_INICIAL = 4;
+const VELOCIDAD_MAXIMA = 10;
+
+// JUGADOR 1: PARTE INFERIOR
+
+const jugador1 = {
+    x: 250,
+    y: 365,
+    ancho: 100,
+    alto: 12,
+    velocidad: 7
+};
+
+// JUGADOR 2: PARTE SUPERIOR
+
+const jugador2 = {
+    x: 250,
+    y: 23,
     ancho: 100,
     alto: 12,
     velocidad: 7
 };
 
 // PELOTA
-let bola = {
-    x: canvas.width / 2,
-    y: canvas.height - 60,
+
+const bola = {
+    x: 300,
+    y: 200,
     radio: 8,
-    velocidadX: 0,
-    velocidadY: -VELOCIDAD_INICIAL
+    velocidadX: 3,
+    velocidadY: 4
 };
 
-let puntos = 0;
+// ESTADO
+
+let puntos1 = 0;
+let puntos2 = 0;
+
 let jugando = false;
 let animationId = null;
 
 let teclas = {
+    a: false,
+    d: false,
     izquierda: false,
     derecha: false
 };
 
-// DIBUJAR PALA
-function dibujarPala() {
-    ctx.fillStyle = "#ffffff";
+// DIBUJAR JUGADORES
+
+function dibujarJugadores() {
+
+    // JUGADOR 1
+
+    ctx.fillStyle = "#45d9ff";
+    ctx.shadowColor = "#45d9ff";
+    ctx.shadowBlur = 12;
+
     ctx.fillRect(
-        pala.x,
-        pala.y,
-        pala.ancho,
-        pala.alto
+        jugador1.x,
+        jugador1.y,
+        jugador1.ancho,
+        jugador1.alto
     );
+
+    // JUGADOR 2
+
+    ctx.fillStyle = "#ff6b91";
+    ctx.shadowColor = "#ff6b91";
+
+    ctx.fillRect(
+        jugador2.x,
+        jugador2.y,
+        jugador2.ancho,
+        jugador2.alto
+    );
+
+    ctx.shadowBlur = 0;
 }
 
 // DIBUJAR PELOTA
+
 function dibujarBola() {
+
     ctx.beginPath();
 
     ctx.arc(
@@ -216,9 +282,9 @@ function dibujarBola() {
         Math.PI * 2
     );
 
-    ctx.fillStyle = "#00e5ff";
+    ctx.fillStyle = "#ffffff";
     ctx.shadowColor = "#00e5ff";
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 18;
 
     ctx.fill();
 
@@ -226,8 +292,10 @@ function dibujarBola() {
     ctx.closePath();
 }
 
-// DIBUJAR TODO
-function dibujar() {
+// DIBUJAR CAMPO
+
+function dibujarCampo() {
+
     ctx.clearRect(
         0,
         0,
@@ -235,34 +303,56 @@ function dibujar() {
         canvas.height
     );
 
-    dibujarPala();
+    // Línea central
+
+    ctx.beginPath();
+
+    ctx.setLineDash([10, 10]);
+
+    ctx.strokeStyle = "rgba(255,255,255,.35)";
+    ctx.lineWidth = 2;
+
+    ctx.moveTo(0, 200);
+    ctx.lineTo(600, 200);
+
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    // Círculo central
+
+    ctx.beginPath();
+
+    ctx.arc(300, 200, 45, 0, Math.PI * 2);
+
+    ctx.strokeStyle = "rgba(255,255,255,.15)";
+    ctx.stroke();
+
+    dibujarJugadores();
     dibujarBola();
 }
 
-// AJUSTAR VELOCIDAD TOTAL
-function establecerVelocidad(velocidad) {
+// REINICIAR POSICIÓN DE PELOTA
 
-    const velocidadActual = Math.hypot(
-        bola.velocidadX,
-        bola.velocidadY
-    );
+function reiniciarBola(direccion) {
 
-    if (velocidadActual === 0) {
-        bola.velocidadX = 0;
-        bola.velocidadY = -velocidad;
-        return;
-    }
+    bola.x = 300;
+    bola.y = 200;
 
-    const factor = velocidad / velocidadActual;
+    const velocidadX =
+        (Math.random() * 2 - 1) * 3;
 
-    bola.velocidadX *= factor;
-    bola.velocidadY *= factor;
+    bola.velocidadX = velocidadX;
+
+    bola.velocidadY =
+        direccion * VELOCIDAD_INICIAL;
+
 }
 
-// REINICIAR PARTIDA
+// COMENZAR PARTIDA
+
 function iniciarJuego() {
 
-    // Cancelar animación anterior
     if (animationId !== null) {
         cancelAnimationFrame(animationId);
         animationId = null;
@@ -270,38 +360,37 @@ function iniciarJuego() {
 
     jugando = false;
 
-    // Reiniciar puntuación
-    puntos = 0;
-    puntuacionElemento.textContent = "0";
+    puntos1 = 0;
+    puntos2 = 0;
 
-    // Reiniciar pala
-    pala.x = canvas.width / 2 - pala.ancho / 2;
+    puntos1Elemento.textContent = "0";
+    puntos2Elemento.textContent = "0";
 
-    // Reiniciar posición de pelota
-    bola.x = canvas.width / 2;
-    bola.y = canvas.height - 60;
+    jugador1.x = 250;
+    jugador2.x = 250;
 
-    // REINICIAR VELOCIDAD EXACTA A 3
-    bola.velocidadX = 0;
-    bola.velocidadY = -VELOCIDAD_INICIAL;
+    reiniciarBola(
+        Math.random() > 0.5 ? 1 : -1
+    );
 
-    establecerVelocidad(VELOCIDAD_INICIAL);
-
-    // Reiniciar controles
+    teclas.a = false;
+    teclas.d = false;
     teclas.izquierda = false;
     teclas.derecha = false;
 
-    estadoElemento.textContent = "¡Juega!";
-    botonInicio.textContent = "Reiniciar";
+    estadoElemento.textContent = "¡Partida en juego!";
 
-    dibujar();
+    botonInicio.textContent = "Reiniciar partida";
 
     jugando = true;
+
+    dibujarCampo();
 
     animationId = requestAnimationFrame(actualizar);
 }
 
 // ACTUALIZAR JUEGO
+
 function actualizar() {
 
     if (!jugando) {
@@ -309,186 +398,312 @@ function actualizar() {
         return;
     }
 
-    // Movimiento de la pala
+    // MOVIMIENTO JUGADOR 1
+
+    if (teclas.a) {
+        jugador1.x -= jugador1.velocidad;
+    }
+
+    if (teclas.d) {
+        jugador1.x += jugador1.velocidad;
+    }
+
+    // MOVIMIENTO JUGADOR 2
+
     if (teclas.izquierda) {
-        pala.x -= pala.velocidad;
+        jugador2.x -= jugador2.velocidad;
     }
 
     if (teclas.derecha) {
-        pala.x += pala.velocidad;
+        jugador2.x += jugador2.velocidad;
     }
 
-    pala.x = Math.max(
+    // LIMITAR JUGADORES
+
+    jugador1.x = Math.max(
         0,
         Math.min(
-            canvas.width - pala.ancho,
-            pala.x
+            canvas.width - jugador1.ancho,
+            jugador1.x
         )
     );
 
-    // Movimiento de pelota
+    jugador2.x = Math.max(
+        0,
+        Math.min(
+            canvas.width - jugador2.ancho,
+            jugador2.x
+        )
+    );
+
+    // MOVIMIENTO PELOTA
+
     bola.x += bola.velocidadX;
     bola.y += bola.velocidadY;
 
     // PARED IZQUIERDA
+
     if (bola.x - bola.radio <= 0) {
+
         bola.x = bola.radio;
-        bola.velocidadX = Math.abs(bola.velocidadX);
+
+        bola.velocidadX = Math.abs(
+            bola.velocidadX
+        );
     }
 
     // PARED DERECHA
+
     if (bola.x + bola.radio >= canvas.width) {
+
         bola.x = canvas.width - bola.radio;
-        bola.velocidadX = -Math.abs(bola.velocidadX);
+
+        bola.velocidadX = -Math.abs(
+            bola.velocidadX
+        );
     }
 
-    // PARED SUPERIOR
-    if (bola.y - bola.radio <= 0) {
-        bola.y = bola.radio;
-        bola.velocidadY = Math.abs(bola.velocidadY);
-    }
+    // REBOTE JUGADOR 1
 
-    // REBOTE CON PALA
     if (
         bola.velocidadY > 0 &&
-        bola.y + bola.radio >= pala.y &&
-        bola.y - bola.radio <= pala.y + pala.alto &&
-        bola.x >= pala.x - bola.radio &&
-        bola.x <= pala.x + pala.ancho + bola.radio
+        bola.y + bola.radio >= jugador1.y &&
+        bola.y - bola.radio <= jugador1.y + jugador1.alto &&
+        bola.x >= jugador1.x - bola.radio &&
+        bola.x <= jugador1.x + jugador1.ancho + bola.radio
     ) {
 
-        bola.y = pala.y - bola.radio;
+        bola.y = jugador1.y - bola.radio;
 
-        // Calcular lugar del impacto
-        const puntoGolpe =
-            (bola.x - (pala.x + pala.ancho / 2)) /
-            (pala.ancho / 2);
+        const golpe =
+            (bola.x - (jugador1.x + jugador1.ancho / 2)) /
+            (jugador1.ancho / 2);
 
-        const efectoLateral = Math.max(
-            -1,
-            Math.min(1, puntoGolpe)
-        );
+        bola.velocidadX += golpe * 2.5;
 
-        // Efecto lateral
-        bola.velocidadX += efectoLateral * 2.5;
-
-        // Rebote hacia arriba
         bola.velocidadY = -Math.abs(
             bola.velocidadY
-        ) * 1.05;
+        ) * 1.04;
 
-        // Limitar velocidad total a 12
-        const velocidadActual = Math.hypot(
-            bola.velocidadX,
-            bola.velocidadY
-        );
-
-        if (velocidadActual > VELOCIDAD_MAXIMA) {
-            establecerVelocidad(VELOCIDAD_MAXIMA);
-        }
-
-        puntos++;
-
-        puntuacionElemento.textContent = puntos;
+        limitarVelocidad();
     }
 
-    // FIN DE PARTIDA
+    // REBOTE JUGADOR 2
+
+    if (
+        bola.velocidadY < 0 &&
+        bola.y - bola.radio <= jugador2.y + jugador2.alto &&
+        bola.y + bola.radio >= jugador2.y &&
+        bola.x >= jugador2.x - bola.radio &&
+        bola.x <= jugador2.x + jugador2.ancho + bola.radio
+    ) {
+
+        bola.y = jugador2.y + jugador2.alto + bola.radio;
+
+        const golpe =
+            (bola.x - (jugador2.x + jugador2.ancho / 2)) /
+            (jugador2.ancho / 2);
+
+        bola.velocidadX += golpe * 2.5;
+
+        bola.velocidadY = Math.abs(
+            bola.velocidadY
+        ) * 1.04;
+
+        limitarVelocidad();
+    }
+
+    // PUNTO PARA JUGADOR 2
+
     if (bola.y - bola.radio > canvas.height) {
-        terminarJuego();
+
+        puntos2++;
+
+        puntos2Elemento.textContent = puntos2;
+
+        comprobarGanador();
+
+        if (jugando) {
+            reiniciarBola(-1);
+        }
+
+        dibujarCampo();
+
+        if (jugando) {
+            animationId = requestAnimationFrame(actualizar);
+        }
+
         return;
     }
 
-    dibujar();
+    // PUNTO PARA JUGADOR 1
+
+    if (bola.y + bola.radio < 0) {
+
+        puntos1++;
+
+        puntos1Elemento.textContent = puntos1;
+
+        comprobarGanador();
+
+        if (jugando) {
+            reiniciarBola(1);
+        }
+
+        dibujarCampo();
+
+        if (jugando) {
+            animationId = requestAnimationFrame(actualizar);
+        }
+
+        return;
+    }
+
+    dibujarCampo();
 
     animationId = requestAnimationFrame(actualizar);
 }
 
+// LIMITAR VELOCIDAD
+
+function limitarVelocidad() {
+
+    const velocidadActual = Math.hypot(
+        bola.velocidadX,
+        bola.velocidadY
+    );
+
+    if (velocidadActual > VELOCIDAD_MAXIMA) {
+
+        const factor =
+            VELOCIDAD_MAXIMA / velocidadActual;
+
+        bola.velocidadX *= factor;
+        bola.velocidadY *= factor;
+    }
+}
+
+// COMPROBAR GANADOR
+
+function comprobarGanador() {
+
+    if (puntos1 >= META) {
+
+        terminarJuego(
+            "🏆 ¡GANA EL JUGADOR 1!"
+        );
+
+    } else if (puntos2 >= META) {
+
+        terminarJuego(
+            "🏆 ¡GANA EL JUGADOR 2!"
+        );
+
+    }
+}
+
 // TERMINAR PARTIDA
-function terminarJuego() {
+
+function terminarJuego(mensaje) {
 
     jugando = false;
-    animationId = null;
 
+    if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+    }
+
+    teclas.a = false;
+    teclas.d = false;
     teclas.izquierda = false;
     teclas.derecha = false;
 
-    estadoElemento.textContent =
-        "Fin de la partida. Puntuación: " + puntos;
+    estadoElemento.textContent = mensaje;
 
     botonInicio.textContent = "Volver a jugar";
 
-    dibujar();
+    dibujarCampo();
 }
 
-// CONTROLES DE TECLADO
+// CONTROLES TECLADO
+
 document.addEventListener("keydown", function(event) {
 
-    if (event.key === "ArrowLeft") {
-        teclas.izquierda = true;
+    const tecla = event.key.toLowerCase();
+
+    if (
+        tecla === "a" ||
+        tecla === "d" ||
+        tecla === "arrowleft" ||
+        tecla === "arrowright"
+    ) {
         event.preventDefault();
     }
 
-    if (event.key === "ArrowRight") {
-        teclas.derecha = true;
-        event.preventDefault();
+    if (tecla === "a") {
+        teclas.a = true;
     }
+
+    if (tecla === "d") {
+        teclas.d = true;
+    }
+
+    if (tecla === "arrowleft") {
+        teclas.izquierda = true;
+    }
+
+    if (tecla === "arrowright") {
+        teclas.derecha = true;
+    }
+
 });
+
+// SOLTAR TECLAS
 
 document.addEventListener("keyup", function(event) {
 
-    if (event.key === "ArrowLeft") {
+    const tecla = event.key.toLowerCase();
+
+    if (tecla === "a") {
+        teclas.a = false;
+    }
+
+    if (tecla === "d") {
+        teclas.d = false;
+    }
+
+    if (tecla === "arrowleft") {
         teclas.izquierda = false;
     }
 
-    if (event.key === "ArrowRight") {
+    if (tecla === "arrowright") {
         teclas.derecha = false;
     }
+
 });
 
 // EVITAR TECLAS ATASCADAS
+
 window.addEventListener("blur", function() {
+
+    teclas.a = false;
+    teclas.d = false;
+
     teclas.izquierda = false;
     teclas.derecha = false;
+
 });
 
-// CONTROLES TÁCTILES
-const botonIzquierda =
-    document.getElementById("moverIzquierda");
+// BOTÓN COMENZAR
 
-const botonDerecha =
-    document.getElementById("moverDerecha");
-
-function configurarControl(boton, direccion) {
-
-    boton.addEventListener("pointerdown", function(event) {
-        event.preventDefault();
-
-        teclas[direccion] = true;
-
-        boton.setPointerCapture(event.pointerId);
-    });
-
-    boton.addEventListener("pointerup", function() {
-        teclas[direccion] = false;
-    });
-
-    boton.addEventListener("pointercancel", function() {
-        teclas[direccion] = false;
-    });
-
-    boton.addEventListener("lostpointercapture", function() {
-        teclas[direccion] = false;
-    });
-}
-
-configurarControl(botonIzquierda, "izquierda");
-configurarControl(botonDerecha, "derecha");
-
-// BOTÓN COMENZAR Y REINICIAR
-botonInicio.addEventListener("click", iniciarJuego);
+botonInicio.addEventListener(
+    "click",
+    iniciarJuego
+);
 
 // DIBUJO INICIAL
-dibujar();
+
+dibujarCampo();
 
 </script>
 
