@@ -467,6 +467,79 @@ function beep(freq, dur, type = 'sawtooth', vol = 0.06) {
   o.stop(audioCtx.currentTime + dur);
 }
 
+// Efectos de sonido sintetizados: no necesitan archivos externos.
+function ruidoCorto(duracion, volumen, filtroTipo, frecuencia) {
+  const ahora = audioCtx.currentTime;
+  const buffer = audioCtx.createBuffer(
+    1,
+    Math.max(1, Math.floor(audioCtx.sampleRate * duracion)),
+    audioCtx.sampleRate
+  );
+  const datos = buffer.getChannelData(0);
+
+  for (let i = 0; i < datos.length; i++) {
+    // Ruido con caída rápida para dar cuerpo al impacto.
+    datos[i] = (Math.random() * 2 - 1) * (1 - i / datos.length);
+  }
+
+  const fuente = audioCtx.createBufferSource();
+  const filtro = audioCtx.createBiquadFilter();
+  const ganancia = audioCtx.createGain();
+
+  fuente.buffer = buffer;
+  filtro.type = filtroTipo;
+  filtro.frequency.setValueAtTime(frecuencia, ahora);
+  ganancia.gain.setValueAtTime(volumen, ahora);
+  ganancia.gain.exponentialRampToValueAtTime(0.001, ahora + duracion);
+
+  fuente.connect(filtro);
+  filtro.connect(ganancia);
+  ganancia.connect(audioCtx.destination);
+  fuente.start(ahora);
+  fuente.stop(ahora + duracion);
+}
+
+function sonidoDisparo() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const ahora = audioCtx.currentTime;
+
+  // Golpe grave y breve, seguido de un chasquido brillante.
+  const golpe = audioCtx.createOscillator();
+  const golpeVol = audioCtx.createGain();
+  golpe.type = 'triangle';
+  golpe.frequency.setValueAtTime(145, ahora);
+  golpe.frequency.exponentialRampToValueAtTime(48, ahora + 0.13);
+  golpeVol.gain.setValueAtTime(0.19, ahora);
+  golpeVol.gain.exponentialRampToValueAtTime(0.001, ahora + 0.14);
+  golpe.connect(golpeVol);
+  golpeVol.connect(audioCtx.destination);
+  golpe.start(ahora);
+  golpe.stop(ahora + 0.15);
+
+  ruidoCorto(0.105, 0.16, 'highpass', 900);
+  ruidoCorto(0.07, 0.055, 'lowpass', 420);
+}
+
+function sonidoAtaqueEnemigo() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const ahora = audioCtx.currentTime;
+
+  // Impacto contundente con un pequeño tono descendente.
+  const impacto = audioCtx.createOscillator();
+  const volumen = audioCtx.createGain();
+  impacto.type = 'sine';
+  impacto.frequency.setValueAtTime(105, ahora);
+  impacto.frequency.exponentialRampToValueAtTime(42, ahora + 0.22);
+  volumen.gain.setValueAtTime(0.24, ahora);
+  volumen.gain.exponentialRampToValueAtTime(0.001, ahora + 0.23);
+  impacto.connect(volumen);
+  volumen.connect(audioCtx.destination);
+  impacto.start(ahora);
+  impacto.stop(ahora + 0.24);
+
+  ruidoCorto(0.16, 0.13, 'lowpass', 650);
+}
+
 // ============================================
 // ESCENA
 // ============================================
@@ -1178,7 +1251,7 @@ function disparar() {
 
   crearBala();
 
-  beep(520, 0.09, 'sawtooth', 0.055);
+  sonidoDisparo();
 }
 
 // ============================================
@@ -1715,7 +1788,7 @@ function actualizarEnemigos(dt, tiempo) {
 
         e.userData.cooldown = 0.8;
 
-        beep(120, 0.14, 'sawtooth', 0.08);
+        sonidoAtaqueEnemigo();
 
         const flash = $('damage-flash');
 
