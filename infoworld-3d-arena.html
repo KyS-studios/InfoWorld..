@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -15,9 +14,13 @@
 
 body {
   overflow: hidden;
-  background: #07152f;
+  background: #050b18;
   font-family: 'Segoe UI', Arial, sans-serif;
   user-select: none;
+}
+
+canvas {
+  filter: saturate(1.12) contrast(1.04);
 }
 
 canvas {
@@ -422,8 +425,8 @@ function beep(freq, dur, type = 'sawtooth', vol = 0.06) {
 
 const scene = new THREE.Scene();
 
-scene.background = new THREE.Color(0x07152f);
-scene.fog = new THREE.Fog(0x07152f, 22, 75);
+scene.background = new THREE.Color(0x050b18);
+scene.fog = new THREE.FogExp2(0x071426, 0.008);
 
 const camera = new THREE.PerspectiveCamera(
   75,
@@ -440,41 +443,48 @@ const renderer = new THREE.WebGLRenderer({
 });
 
 renderer.setSize(innerWidth, innerHeight);
-
-// Evita exigir demasiado a la tarjeta gráfica
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.35));
-
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
+// Mantiene un aspecto nítido sin disparar demasiado el coste gráfico.
+renderer.useLegacyLights = false;
 document.body.appendChild(renderer.domElement);
 
 // ============================================
 // ILUMINACIÓN
 // ============================================
 
-scene.add(
-  new THREE.HemisphereLight(
-    0x9ec5ff,
-    0x102c5d,
-    1.25
-  )
-);
+scene.add(new THREE.HemisphereLight(0xa9d5ff, 0x101827, 1.45));
 
-const dirLight = new THREE.DirectionalLight(0xffffff, 1);
-
-dirLight.position.set(15, 25, 10);
-
+const dirLight = new THREE.DirectionalLight(0xfff0d8, 2.4);
+dirLight.position.set(-12, 24, 10);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(2048, 2048);
+dirLight.shadow.camera.left = -42;
+dirLight.shadow.camera.right = 42;
+dirLight.shadow.camera.top = 42;
+dirLight.shadow.camera.bottom = -42;
+dirLight.shadow.camera.near = 1;
+dirLight.shadow.camera.far = 70;
+dirLight.shadow.bias = -0.00025;
+dirLight.shadow.normalBias = 0.025;
 scene.add(dirLight);
 
-const blueLight = new THREE.PointLight(
-  0x168cff,
-  1.5,
-  35
-);
-
+const blueLight = new THREE.PointLight(0x168cff, 85, 48, 2);
 blueLight.position.set(0, 5, 0);
-
 scene.add(blueLight);
+
+const warmLight = new THREE.PointLight(0xff8a45, 38, 28, 2);
+warmLight.position.set(-17, 4, 12);
+scene.add(warmLight);
+
+const cyanLight = new THREE.PointLight(0x18d9ff, 45, 30, 2);
+cyanLight.position.set(18, 3, -15);
+scene.add(cyanLight);
 
 // ============================================
 // SUELO
@@ -490,8 +500,49 @@ const floor = new THREE.Mesh(
 );
 
 floor.rotation.x = -Math.PI / 2;
-
+floor.receiveShadow = true;
 scene.add(floor);
+
+// Textura procedural del suelo: paneles, juntas y pequeñas marcas industriales.
+const floorCanvas = document.createElement('canvas');
+floorCanvas.width = 1024;
+floorCanvas.height = 1024;
+const fctx = floorCanvas.getContext('2d');
+fctx.fillStyle = '#172b43';
+fctx.fillRect(0, 0, 1024, 1024);
+for (let i = 0; i < 18000; i++) {
+  const x = Math.random() * 1024, y = Math.random() * 1024;
+  const a = Math.random() * 0.12;
+  fctx.fillStyle = `rgba(150,190,220,${a})`;
+  fctx.fillRect(x, y, 1 + Math.random() * 3, 1 + Math.random() * 3);
+}
+fctx.strokeStyle = 'rgba(80,145,190,.22)';
+fctx.lineWidth = 3;
+for (let i = 0; i <= 16; i++) {
+  const v = i * 64;
+  fctx.beginPath(); fctx.moveTo(v, 0); fctx.lineTo(v, 1024); fctx.stroke();
+  fctx.beginPath(); fctx.moveTo(0, v); fctx.lineTo(1024, v); fctx.stroke();
+}
+const floorTexture = new THREE.CanvasTexture(floorCanvas);
+floorTexture.wrapS = floorTexture.wrapT = THREE.RepeatWrapping;
+floorTexture.repeat.set(3, 3);
+floorTexture.colorSpace = THREE.SRGBColorSpace;
+floor.material.map = floorTexture;
+floor.material.color.set(0xffffff);
+floor.material.roughness = 0.72;
+floor.material.metalness = 0.22;
+
+// Anillos luminosos discretos en el suelo para dar profundidad a la arena.
+const arenaRingMat = new THREE.MeshBasicMaterial({
+  color: 0x087bb5, transparent: true, opacity: 0.18,
+  side: THREE.DoubleSide
+});
+for (const radius of [8, 16, 25, 33]) {
+  const ring = new THREE.Mesh(new THREE.RingGeometry(radius - 0.035, radius + 0.035, 128), arenaRingMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.025;
+  scene.add(ring);
+}
 
 const grid = new THREE.GridHelper(
   ARENA * 2,
@@ -525,9 +576,9 @@ function registrarObstaculo(mesh) {
 }
 
 const wallMat = new THREE.MeshStandardMaterial({
-  color: 0x1a3a6b,
-  roughness: 0.65,
-  metalness: 0.25
+  color: 0x263d58,
+  roughness: 0.48,
+  metalness: 0.42
 });
 
 const wallGlow = new THREE.MeshBasicMaterial({
@@ -550,7 +601,23 @@ paredes.forEach(([x, y, z, w, h, d]) => {
 
   pared.position.set(x, y, z);
 
+  pared.castShadow = true;
+  pared.receiveShadow = true;
   registrarObstaculo(pared);
+
+  // Zócalo metálico inferior y franja superior para dar volumen.
+  const base = new THREE.Mesh(
+    new THREE.BoxGeometry(w, 0.22, d),
+    new THREE.MeshStandardMaterial({ color: 0x0b1728, metalness: 0.75, roughness: 0.3 })
+  );
+  base.position.set(x, 0.18, z);
+  scene.add(base);
+  const upperTrim = new THREE.Mesh(
+    new THREE.BoxGeometry(w, 0.12, d),
+    new THREE.MeshStandardMaterial({ color: 0x168cff, emissive: 0x0755bb, emissiveIntensity: 1.1, metalness: 0.4, roughness: 0.25 })
+  );
+  upperTrim.position.set(x, 5.55, z);
+  scene.add(upperTrim);
 
   // Línea luminosa decorativa
   const linea = new THREE.Mesh(
@@ -565,12 +632,12 @@ paredes.forEach(([x, y, z, w, h, d]) => {
 
 // Columnas
 
-const pillarGeo = new THREE.BoxGeometry(2.2, 5, 2.2);
+const pillarGeo = new THREE.BoxGeometry(2.2, 5, 2.2, 2, 2, 2);
 
 const pillarMat = new THREE.MeshStandardMaterial({
-  color: 0x2878e8,
-  roughness: 0.4,
-  metalness: 0.35
+  color: 0x263e5c,
+  roughness: 0.32,
+  metalness: 0.62
 });
 
 const posicionesColumnas = [
@@ -590,8 +657,16 @@ posicionesColumnas.forEach(([x, z]) => {
   );
 
   p.position.set(x, 2.5, z);
-
+  p.castShadow = true;
+  p.receiveShadow = true;
   registrarObstaculo(p);
+
+  const collar = new THREE.Mesh(
+    new THREE.BoxGeometry(2.34, 0.16, 2.34),
+    new THREE.MeshStandardMaterial({ color: 0x0b1c31, metalness: 0.85, roughness: 0.22 })
+  );
+  collar.position.set(x, 0.38, z);
+  scene.add(collar);
 
   const luz = new THREE.Mesh(
     new THREE.BoxGeometry(2.25, 0.09, 2.25),
@@ -722,8 +797,7 @@ const gunLight = new THREE.Mesh(
 );
 
 gunLight.position.set(0.32, -0.25, -0.65);
-
-const muzzle = new THREE.Mesh(
+  const muzzle = new THREE.Mesh(
   new THREE.CylinderGeometry(0.12, 0.12, 0.08, 16),
   gunMetal
 );
@@ -789,24 +863,33 @@ function crearEnemigo() {
   const drone = new THREE.Group();
 
   const bodyMat = new THREE.MeshStandardMaterial({
-    color: 0xef4444,
-    emissive: 0x7f1d1d,
-    emissiveIntensity: 0.65,
-    roughness: 0.3,
-    metalness: 0.3
+    color: 0x9f2637,
+    emissive: 0x5a0716,
+    emissiveIntensity: 0.9,
+    roughness: 0.22,
+    metalness: 0.78
   });
 
   const body = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.85, 1),
+    new THREE.OctahedronGeometry(0.85, 2),
     bodyMat
   );
+  body.castShadow = true;
+  body.receiveShadow = true;
 
   const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(1.12, 0.075, 8, 20),
-    new THREE.MeshBasicMaterial({
-      color: 0xfca5a5
+    new THREE.TorusGeometry(1.12, 0.075, 12, 48),
+    new THREE.MeshStandardMaterial({
+      color: 0xff647d, emissive: 0xff173e,
+      emissiveIntensity: 2.2, metalness: 0.5, roughness: 0.2
     })
   );
+
+  const innerRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.62, 0.035, 8, 40),
+    new THREE.MeshBasicMaterial({ color: 0xffd5df })
+  );
+  innerRing.rotation.x = Math.PI / 2;
 
   ring.rotation.x = Math.PI / 2;
 
@@ -819,7 +902,16 @@ function crearEnemigo() {
 
   eye.position.set(0, 0, -0.78);
 
-  drone.add(body, ring, eye);
+  const sideA = new THREE.Mesh(
+    new THREE.BoxGeometry(1.9, 0.12, 0.18),
+    new THREE.MeshStandardMaterial({ color: 0x222d40, metalness: 0.9, roughness: 0.2 })
+  );
+  sideA.position.y = -0.15;
+  const sideB = sideA.clone();
+  sideB.rotation.y = Math.PI / 2;
+  const eyeGlow = new THREE.PointLight(0xff244f, 2.5, 5);
+  eyeGlow.position.set(0, 0, -0.9);
+  drone.add(body, ring, innerRing, eye, sideA, sideB, eyeGlow);
 
   // Busca una posición que no esté dentro de una columna
   let posicionValida = false;
@@ -1558,7 +1650,7 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 
   renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 1.35)
+    Math.min(window.devicePixelRatio, 1.8)
   );
 });
 
