@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -111,13 +112,25 @@ canvas {
   gap: 15px;
 }
 
-.vida-bar {
+.vida-bar, .stamina-bar {
   width: 230px;
   height: 15px;
   background: rgba(0,0,0,0.65);
   border: 1px solid rgba(255,255,255,0.3);
   border-radius: 999px;
   overflow: hidden;
+}
+
+.stamina-bar {
+  height: 11px;
+}
+
+#stamina-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #0ea5e9, #67e8f9);
+  box-shadow: 0 0 8px rgba(34,211,238,.5);
+  transition: width 0.12s;
 }
 
 #vida-fill {
@@ -263,7 +276,7 @@ canvas {
 
     <div class="hud-badge">
       Récord: <span id="record">0</span>
-      · Monstruos: <span id="enemigos-restantes">0</span>
+      · Drones: <span id="enemigos-restantes">0</span>
     </div>
   </div>
 
@@ -281,10 +294,17 @@ canvas {
       <div class="vida-bar">
         <div id="vida-fill"></div>
       </div>
+
+      <div style="font-size:12px;margin:9px 0 5px;color:#cbd5e1;">
+        ENERGÍA: <span id="stamina-txt">100</span>%
+      </div>
+      <div class="stamina-bar">
+        <div id="stamina-fill"></div>
+      </div>
     </div>
 
     <div class="hud-badge" style="font-size:12px;">
-      WASD: Mover · Ratón: Apuntar · Clic: Disparar · ESC: Pausa
+      WASD: Mover · SHIFT: Esprintar · Ratón: Apuntar · Clic: Disparar · ESC: Pausa
     </div>
 
   </div>
@@ -295,9 +315,9 @@ canvas {
   <h1>InfoWorld 3D: Arena</h1>
 
   <p>
-    Sobrevive a las oleadas de criaturas en un campo abierto.
-    Muévete entre los árboles, evita que te rodeen y
-    elimina a todos los monstruos para avanzar.
+    Sobrevive a las oleadas de drones enemigos.
+    Usa las columnas para cubrirte y evita que los enemigos
+    se acerquen demasiado.
   </p>
 
   <div class="btn-panel">
@@ -312,6 +332,8 @@ canvas {
 
   <div class="info">
     WASD para moverte<br>
+    Mantén SHIFT para esprintar (consume energía)<br>
+    La energía se recupera al dejar de esprintar<br>
     Ratón para apuntar<br>
     Clic izquierdo para disparar<br>
     ESC para pausar
@@ -608,7 +630,7 @@ for (let i = 0; i < 24; i++) {
 // ============================================
 
 // Comprueba si una esfera puede ocupar una posición
-// sin meterse dentro de un tronco de árbol.
+// sin meterse dentro de una pared o columna.
 
 function chocaConObstaculo(pos, radio) {
 
@@ -629,7 +651,7 @@ function chocaConObstaculo(pos, radio) {
 }
 
 // Movimiento separado por ejes.
-// Permite deslizarse junto a los árboles sin atravesarlos.
+// Permite deslizarse junto a una columna sin atravesarla.
 
 function moverConColisiones(obj, desplazamiento, radio) {
 
@@ -760,6 +782,8 @@ let jugando = false;
 let pausado = false;
 
 let vida = 100;
+let stamina = 100;
+let tiempoSinEsprintar = 0;
 let puntos = 0;
 let oleada = 1;
 
@@ -900,7 +924,8 @@ function crearEnemigo() {
   const eyeGlow = new THREE.PointLight(0xff4828, 1.2, 4);
   eyeGlow.position.set(0, 0.8, -0.7);
   drone.add(eyeGlow);
-// Busca una posición libre entre los árboles
+
+// Busca una posición que no esté dentro de una columna
   let posicionValida = false;
 
   for (let intento = 0; intento < 35; intento++) {
@@ -1170,7 +1195,7 @@ function actualizarBalas(dt) {
 
       } else if (obstaculos.includes(objeto)) {
 
-        // Impacto contra un árbol
+        // Impacto contra pared o columna
         explosion(impacto.point, 0x2878e8);
       }
 
@@ -1210,6 +1235,10 @@ function actualizarHUD() {
     0,
     vida
   ) + '%';
+
+  $('stamina-txt').textContent = Math.round(stamina);
+  $('stamina-fill').style.width = Math.max(0, stamina) + '%';
+  $('stamina-fill').style.opacity = stamina < 20 ? '0.7' : '1';
 }
 
 // ============================================
@@ -1246,6 +1275,8 @@ function empezarJuego() {
   limpiarPartida();
 
   vida = 100;
+  stamina = 100;
+  tiempoSinEsprintar = 0;
   puntos = 0;
   oleada = 1;
 
@@ -1275,6 +1306,7 @@ function empezarJuego() {
   lanzarOleada();
 
   actualizarHUD();
+  actualizarHUDStamina();
 }
 
 // ============================================
@@ -1437,11 +1469,26 @@ function actualizarJugador(dt) {
 
   if (keys['KeyD']) movimiento.add(right);
 
-  if (movimiento.lengthSq() > 0) {
+  const hayMovimiento = movimiento.lengthSq() > 0;
+  const quiereEsprintar = keys['ShiftLeft'] || keys['ShiftRight'];
+  const puedeEsprintar = stamina > 0.5;
+  const esprintando = hayMovimiento && quiereEsprintar && puedeEsprintar;
 
+  if (esprintando) {
+    // El esprint consume energía de forma progresiva.
+    stamina = Math.max(0, stamina - 50 * dt);
+    tiempoSinEsprintar = 0;
+  } else {
+    // Pequeña pausa antes de empezar a recuperar energía.
+    tiempoSinEsprintar += dt;
+    if (tiempoSinEsprintar > 1.2) {
+      stamina = Math.min(100, stamina + 13 * dt);
+    }
+  }
+
+  if (hayMovimiento) {
     movimiento.normalize();
-
-    movimiento.multiplyScalar(10 * dt);
+    movimiento.multiplyScalar((esprintando ? 20 : 8) * dt);
 
     moverConColisiones(
       camera,
@@ -1449,6 +1496,16 @@ function actualizarJugador(dt) {
       PLAYER_RADIUS
     );
   }
+
+  actualizarHUDStamina();
+}
+
+function actualizarHUDStamina() {
+  $('stamina-txt').textContent = Math.round(stamina);
+  $('stamina-fill').style.width = stamina + '%';
+  $('stamina-fill').style.background = stamina < 20
+    ? 'linear-gradient(90deg, #b45309, #fbbf24)'
+    : 'linear-gradient(90deg, #0ea5e9, #67e8f9)';
 }
 
 // ============================================
@@ -1487,7 +1544,7 @@ function actualizarEnemigos(dt, tiempo) {
         e.userData.speed * dt
       );
 
-      // Los monstruos tampoco atraviesan los troncos
+      // Los drones tampoco atraviesan las columnas
       moverConColisiones(
         e,
         movimiento,
