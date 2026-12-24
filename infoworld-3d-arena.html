@@ -258,6 +258,27 @@ canvas {
     width: 140px;
   }
 }
+
+
+/* CONTROLES TACTILES */
+#mobile-controls { display:none; }
+@media (pointer: coarse), (max-width: 800px) {
+  #mobile-controls { display:block; position:fixed; inset:0; z-index:12; pointer-events:none; }
+  #joystick-zone { position:absolute; left:18px; bottom:25px; width:150px; height:150px; pointer-events:auto; touch-action:none; }
+  #joystick-base { position:absolute; inset:13px; border:2px solid rgba(255,255,255,.48); border-radius:50%; background:rgba(8,20,40,.28); box-shadow:0 0 18px rgba(0,0,0,.25); }
+  #joystick-knob { position:absolute; width:58px; height:58px; left:50%; top:50%; transform:translate(-50%,-50%); border-radius:50%; border:2px solid rgba(255,255,255,.8); background:rgba(40,120,232,.72); box-shadow:0 3px 14px rgba(0,0,0,.35); }
+  #mobile-actions { position:absolute; right:20px; bottom:30px; display:flex; flex-direction:column; align-items:center; gap:13px; pointer-events:auto; }
+  .mobile-action { width:76px; height:76px; border-radius:50%; border:2px solid rgba(255,255,255,.72); color:white; font-weight:900; font-size:12px; background:rgba(10,25,48,.68); box-shadow:0 4px 16px rgba(0,0,0,.35); touch-action:none; }
+  #mobile-fire { width:86px; height:86px; background:rgba(190,45,45,.78); font-size:14px; }
+  #mobile-sprint.active { background:rgba(20,145,90,.9); }
+  #mobile-fire:active, #mobile-sprint:active { transform:scale(.96); }
+  .hud-bottom > .hud-badge { display:none; }
+  .hud-bottom { bottom:14px; left:12px; right:12px; }
+  .vida-bar, .stamina-bar { width:130px; }
+  .hud-top { top:8px; }
+  body { touch-action:none; }
+}
+
 </style>
 </head>
 
@@ -310,6 +331,16 @@ canvas {
   </div>
 </div>
 
+<div id="mobile-controls" aria-label="Controles táctiles">
+  <div id="joystick-zone">
+    <div id="joystick-base"><div id="joystick-knob"></div></div>
+  </div>
+  <div id="mobile-actions">
+    <button id="mobile-fire" class="mobile-action" type="button">DISPARAR</button>
+    <button id="mobile-sprint" class="mobile-action" type="button">CORRER</button>
+  </div>
+</div>
+
 <div id="menu-inicio" class="overlay">
 
   <h1>InfoWorld 3D: Arena</h1>
@@ -331,12 +362,8 @@ canvas {
   </div>
 
   <div class="info">
-    WASD para moverte<br>
-    Mantén SHIFT para esprintar (consume energía)<br>
-    La energía se recupera al dejar de esprintar<br>
-    Ratón para apuntar<br>
-    Clic izquierdo para disparar<br>
-    ESC para pausar
+    PC: WASD para moverte, SHIFT para esprintar, ratón para apuntar y clic para disparar.<br>
+Móvil: joystick izquierdo para moverte, arrastra el dedo por la pantalla para mirar y usa los botones para correr y disparar.
   </div>
 
 </div>
@@ -795,6 +822,13 @@ let tiempoDisparo = 0;
 let tiempoHit = 0;
 
 const keys = {};
+let mobileMoveX = 0;
+let mobileMoveY = 0;
+let mobileSprint = false;
+let mobileFireHeld = false;
+let lookPointerId = null;
+let lastLookX = 0;
+let lastLookY = 0;
 
 const enemigos = [];
 const balas = [];
@@ -1301,7 +1335,7 @@ function empezarJuego() {
     audioCtx.resume();
   }
 
-  renderer.domElement.requestPointerLock?.();
+  if (!('ontouchstart' in window) && navigator.maxTouchPoints === 0) renderer.domElement.requestPointerLock?.();
 
   lanzarOleada();
 
@@ -1332,7 +1366,7 @@ function continuarJuego() {
 
   $('menu-pausa').style.display = 'none';
 
-  renderer.domElement.requestPointerLock?.();
+  if (!('ontouchstart' in window) && navigator.maxTouchPoints === 0) renderer.domElement.requestPointerLock?.();
 }
 
 // ============================================
@@ -1437,6 +1471,95 @@ addEventListener('mousemove', e => {
 });
 
 // ============================================
+// CONTROLES TACTILES PARA MOVIL
+// ============================================
+const joystickZone = $('joystick-zone');
+const joystickKnob = $('joystick-knob');
+const sprintButton = $('mobile-sprint');
+const fireButton = $('mobile-fire');
+let joystickPointerId = null;
+
+function actualizarJoystick(e) {
+  const rect = joystickZone.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  let dx = e.clientX - cx;
+  let dy = e.clientY - cy;
+  const max = 53;
+  const length = Math.hypot(dx, dy);
+  if (length > max) { dx = dx / length * max; dy = dy / length * max; }
+  mobileMoveX = dx / max;
+  mobileMoveY = dy / max;
+  joystickKnob.style.left = `calc(50% + ${dx}px)`;
+  joystickKnob.style.top = `calc(50% + ${dy}px)`;
+}
+
+joystickZone.addEventListener('pointerdown', e => {
+  if (!jugando || pausado) return;
+  e.preventDefault();
+  joystickPointerId = e.pointerId;
+  joystickZone.setPointerCapture(e.pointerId);
+  actualizarJoystick(e);
+});
+joystickZone.addEventListener('pointermove', e => {
+  if (e.pointerId === joystickPointerId) { e.preventDefault(); actualizarJoystick(e); }
+});
+function soltarJoystick(e) {
+  if (e.pointerId !== joystickPointerId) return;
+  joystickPointerId = null;
+  mobileMoveX = 0; mobileMoveY = 0;
+  joystickKnob.style.left = '50%';
+  joystickKnob.style.top = '50%';
+}
+joystickZone.addEventListener('pointerup', soltarJoystick);
+joystickZone.addEventListener('pointercancel', soltarJoystick);
+
+sprintButton.addEventListener('pointerdown', e => {
+  if (!jugando || pausado) return;
+  e.preventDefault();
+  mobileSprint = true;
+  sprintButton.classList.add('active');
+  sprintButton.setPointerCapture(e.pointerId);
+});
+function soltarSprint() { mobileSprint = false; sprintButton.classList.remove('active'); }
+sprintButton.addEventListener('pointerup', soltarSprint);
+sprintButton.addEventListener('pointercancel', soltarSprint);
+sprintButton.addEventListener('lostpointercapture', soltarSprint);
+
+fireButton.addEventListener('pointerdown', e => {
+  if (!jugando || pausado) return;
+  e.preventDefault();
+  mobileFireHeld = true;
+  fireButton.setPointerCapture(e.pointerId);
+  disparar();
+});
+function soltarDisparo() { mobileFireHeld = false; }
+fireButton.addEventListener('pointerup', soltarDisparo);
+fireButton.addEventListener('pointercancel', soltarDisparo);
+fireButton.addEventListener('lostpointercapture', soltarDisparo);
+
+// En móvil, arrastrar por la pantalla gira la cámara; no hay joystick derecho.
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch' || !jugando || pausado) return;
+  if (e.target.closest('#joystick-zone, #mobile-actions, button, .overlay')) return;
+  lookPointerId = e.pointerId;
+  lastLookX = e.clientX;
+  lastLookY = e.clientY;
+});
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'touch' || e.pointerId !== lookPointerId || !jugando || pausado) return;
+  e.preventDefault();
+  const dx = e.clientX - lastLookX;
+  const dy = e.clientY - lastLookY;
+  lastLookX = e.clientX; lastLookY = e.clientY;
+  yaw -= dx * 0.004;
+  pitch = Math.max(-1.1, Math.min(1.1, pitch - dy * 0.004));
+}, { passive:false });
+function terminarMirada(e) { if (e.pointerId === lookPointerId) lookPointerId = null; }
+document.addEventListener('pointerup', terminarMirada);
+document.addEventListener('pointercancel', terminarMirada);
+
+// ============================================
 // MOVIMIENTO DEL JUGADOR
 // ============================================
 
@@ -1469,8 +1592,11 @@ function actualizarJugador(dt) {
 
   if (keys['KeyD']) movimiento.add(right);
 
+  if (Math.abs(mobileMoveY) > 0.05) movimiento.addScaledVector(fwd, -mobileMoveY);
+  if (Math.abs(mobileMoveX) > 0.05) movimiento.addScaledVector(right, mobileMoveX);
+
   const hayMovimiento = movimiento.lengthSq() > 0;
-  const quiereEsprintar = keys['ShiftLeft'] || keys['ShiftRight'];
+  const quiereEsprintar = keys['ShiftLeft'] || keys['ShiftRight'] || mobileSprint;
   const puedeEsprintar = stamina > 0.5;
   const esprintando = hayMovimiento && quiereEsprintar && puedeEsprintar;
 
@@ -1653,6 +1779,8 @@ function animate() {
   if (jugando && !pausado) {
 
     actualizarJugador(dt);
+
+    if (mobileFireHeld) disparar();
 
     actualizarArma(dt);
 
