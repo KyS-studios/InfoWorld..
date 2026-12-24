@@ -291,13 +291,13 @@ canvas {
 
   <div class="hud-top">
     <div class="hud-badge">
-      Oleada: <span id="oleada">1</span>
+      Tiempo: <span id="oleada">00:00</span>
       · Puntos: <span id="puntos">0</span>
     </div>
 
     <div class="hud-badge">
       Récord: <span id="record">0</span>
-      · Drones: <span id="enemigos-restantes">0</span>
+      · Monstruos: <span id="enemigos-restantes">0</span>
     </div>
   </div>
 
@@ -346,9 +346,8 @@ canvas {
   <h1>InfoWorld 3D: Arena</h1>
 
   <p>
-    Sobrevive a las oleadas de drones enemigos.
-    Usa las columnas para cubrirte y evita que los enemigos
-    se acerquen demasiado.
+    Sobrevive en el campo abierto. Cuatro spawners, uno en cada esquina, generan monstruos cada 10 segundos.
+    Evita que se acerquen y aprovecha los periodos sin daño para recuperar vida.
   </p>
 
   <div class="btn-panel">
@@ -394,7 +393,7 @@ Móvil: joystick izquierdo para moverte, arrastra el dedo por la pantalla para m
 
   <p>
     Puntuación final: <strong id="final-puntos">0</strong><br>
-    Oleada alcanzada: <strong id="final-oleada">1</strong><br>
+    Tiempo sobrevivido: <strong id="final-oleada">00:00</strong><br>
     Récord: <strong id="final-record">0</strong>
   </p>
 
@@ -812,7 +811,10 @@ let vida = 100;
 let stamina = 100;
 let tiempoSinEsprintar = 0;
 let puntos = 0;
-let oleada = 1;
+let tiempoPartida = 0;
+let tiempoSiguienteSpawn = 10;
+let tiempoDesdeDanio = 0;
+let siguienteRegeneracion = 30;
 
 let yaw = 0;
 let pitch = 0;
@@ -833,8 +835,62 @@ let lastLookY = 0;
 const enemigos = [];
 const balas = [];
 const particulas = [];
+const spawnersVisuales = [];
 
 const raycaster = new THREE.Raycaster();
+
+// Marcadores visuales permanentes de los cuatro spawners.
+function crearSpawnersVisuales() {
+  const posiciones = [
+    [-ARENA + 7, -ARENA + 7],
+    [ ARENA - 7, -ARENA + 7],
+    [-ARENA + 7,  ARENA - 7],
+    [ ARENA - 7,  ARENA - 7]
+  ];
+  const baseMat = new THREE.MeshStandardMaterial({
+    color: 0x263746, metalness: 0.65, roughness: 0.35
+  });
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0.8
+  });
+
+  for (const [x, z] of posiciones) {
+    const spawner = new THREE.Group();
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.35, 1.55, 0.28, 12),
+      baseMat
+    );
+    base.position.y = 0.14;
+    spawner.add(base);
+
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(1.05, 0.09, 6, 18),
+      glowMat
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.32;
+    spawner.add(ring);
+
+    const beacon = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.35, 2.2, 8, 1, true),
+      new THREE.MeshBasicMaterial({
+        color: 0x38bdf8, transparent: true, opacity: 0.16,
+        side: THREE.DoubleSide
+      })
+    );
+    beacon.position.y = 1.45;
+    spawner.add(beacon);
+
+    const light = new THREE.PointLight(0x38bdf8, 1.4, 8);
+    light.position.y = 1.2;
+    spawner.add(light);
+
+    spawner.position.set(x, 0, z);
+    scene.add(spawner);
+    spawnersVisuales.push(spawner);
+  }
+}
+crearSpawnersVisuales();
 
 const vectorCentro = new THREE.Vector2(0, 0);
 
@@ -842,7 +898,7 @@ const vectorCentro = new THREE.Vector2(0, 0);
 // CREAR ENEMIGOS
 // ============================================
 
-function crearEnemigo() {
+function crearEnemigo(spawnerIndex) {
 
   const drone = new THREE.Group();
 
@@ -959,44 +1015,19 @@ function crearEnemigo() {
   eyeGlow.position.set(0, 0.8, -0.7);
   drone.add(eyeGlow);
 
-// Busca una posición que no esté dentro de una columna
-  let posicionValida = false;
-
-  for (let intento = 0; intento < 35; intento++) {
-
-    const ang = Math.random() * Math.PI * 2;
-    const dist = 18 + Math.random() * 32;
-
-    const x = THREE.MathUtils.clamp(
-      camera.position.x + Math.cos(ang) * dist,
-      -ARENA + 4,
-      ARENA - 4
-    );
-
-    const z = THREE.MathUtils.clamp(
-      camera.position.z + Math.sin(ang) * dist,
-      -ARENA + 4,
-      ARENA - 4
-    );
-
-    drone.position.set(x, 1.15, z);
-
-    if (
-      !chocaConObstaculo(drone.position, ENEMY_RADIUS) &&
-      drone.position.distanceTo(camera.position) > 10
-    ) {
-      posicionValida = true;
-      break;
-    }
-  }
-
-  if (!posicionValida) {
-    drone.position.set(25, 1.15, 25);
-  }
+// Cuatro spawners fijos, uno en cada esquina del campo.
+  const esquinas = [
+    { x: -ARENA + 7, z: -ARENA + 7 },
+    { x:  ARENA - 7, z: -ARENA + 7 },
+    { x: -ARENA + 7, z:  ARENA - 7 },
+    { x:  ARENA - 7, z:  ARENA - 7 }
+  ];
+  const spawn = esquinas[spawnerIndex];
+  drone.position.set(spawn.x, 1.15, spawn.z);
 
   drone.userData = {
-    hp: 1 + Math.floor(oleada / 3),
-    speed: 3.5 + oleada * 0.35,
+    hp: 2,
+    speed: 4.2,
     cooldown: 0,
     fase: Math.random() * 10
   };
@@ -1006,17 +1037,13 @@ function crearEnemigo() {
 }
 
 // ============================================
-// OLEADAS
+// SPAWNERS: CUATRO ESQUINAS
 // ============================================
 
-function lanzarOleada() {
-
-  const total = 3 + oleada * 2;
-
-  for (let i = 0; i < total; i++) {
-    crearEnemigo();
+function lanzarMonstruosEnEsquinas() {
+  for (let esquina = 0; esquina < 4; esquina++) {
+    crearEnemigo(esquina);
   }
-
   actualizarHUD();
 }
 
@@ -1134,15 +1161,6 @@ function destruirEnemigo(enemigo) {
 
   beep(180, 0.18, 'square', 0.07);
 
-  if (enemigos.length === 0) {
-
-    oleada++;
-
-    vida = Math.min(100, vida + 15);
-
-    lanzarOleada();
-  }
-
   actualizarHUD();
 }
 
@@ -1248,13 +1266,20 @@ function actualizarBalas(dt) {
   }
 }
 
+function formatearTiempo(segundos) {
+  const total = Math.floor(segundos);
+  const minutos = Math.floor(total / 60);
+  const resto = total % 60;
+  return `${String(minutos).padStart(2, '0')}:${String(resto).padStart(2, '0')}`;
+}
+
 // ============================================
 // HUD
 // ============================================
 
 function actualizarHUD() {
 
-  $('oleada').textContent = oleada;
+  $('oleada').textContent = formatearTiempo(tiempoPartida);
   $('puntos').textContent = puntos;
   $('record').textContent = record;
 
@@ -1312,7 +1337,10 @@ function empezarJuego() {
   stamina = 100;
   tiempoSinEsprintar = 0;
   puntos = 0;
-  oleada = 1;
+  tiempoPartida = 0;
+  tiempoSiguienteSpawn = 10;
+  tiempoDesdeDanio = 0;
+  siguienteRegeneracion = 30;
 
   yaw = 0;
   pitch = 0;
@@ -1336,8 +1364,6 @@ function empezarJuego() {
   }
 
   if (!('ontouchstart' in window) && navigator.maxTouchPoints === 0) renderer.domElement.requestPointerLock?.();
-
-  lanzarOleada();
 
   actualizarHUD();
   actualizarHUDStamina();
@@ -1383,7 +1409,7 @@ function gameOver() {
   $('hud').style.display = 'none';
 
   $('final-puntos').textContent = puntos;
-  $('final-oleada').textContent = oleada;
+  $('final-oleada').textContent = formatearTiempo(tiempoPartida);
   $('final-record').textContent = record;
 
   $('menu-gameover').style.display = 'flex';
@@ -1683,7 +1709,9 @@ function actualizarEnemigos(dt, tiempo) {
 
       if (e.userData.cooldown <= 0) {
 
-        vida -= 10;
+        vida -= 15;
+        tiempoDesdeDanio = 0;
+        siguienteRegeneracion = 30;
 
         e.userData.cooldown = 0.8;
 
@@ -1778,6 +1806,27 @@ function animate() {
 
   if (jugando && !pausado) {
 
+    tiempoPartida += dt;
+
+    // Los spawners aceleran progresivamente: empiezan cada 10 s,
+    // reducen 1 s el intervalo cada 30 s de partida y nunca bajan de 1 s.
+    tiempoSiguienteSpawn -= dt;
+    if (tiempoSiguienteSpawn <= 0) {
+      lanzarMonstruosEnEsquinas();
+      const intervaloSpawn = Math.max(1, 10 - Math.floor(tiempoPartida / 30));
+      tiempoSiguienteSpawn = intervaloSpawn;
+    }
+
+    // Regenera 5 puntos por cada 30 segundos sin recibir daño.
+    tiempoDesdeDanio += dt;
+    if (tiempoDesdeDanio >= siguienteRegeneracion) {
+      if (vida < 100) {
+        vida = Math.min(100, vida + 5);
+        actualizarHUD();
+      }
+      siguienteRegeneracion += 30;
+    }
+
     actualizarJugador(dt);
 
     if (mobileFireHeld) disparar();
@@ -1789,6 +1838,7 @@ function animate() {
     actualizarEnemigos(dt, tiempo);
 
     actualizarParticulas(dt);
+    actualizarHUD();
 
     tiempoDisparo = Math.max(
       0,
