@@ -292,7 +292,7 @@ canvas {
   <div class="hud-top">
     <div class="hud-badge">
       Tiempo: <span id="oleada">00:00</span>
-      · Puntos: <span id="puntos">0</span>
+      · Puntos: <span id="puntos">0</span> / 5.000
     </div>
 
     <div class="hud-badge">
@@ -346,8 +346,7 @@ canvas {
   <h1>InfoWorld 3D: Arena</h1>
 
   <p>
-    Sobrevive en el campo abierto. Cuatro spawners, uno en cada esquina, generan monstruos cada 10 segundos.
-    Evita que se acerquen y aprovecha los periodos sin daño para recuperar vida.
+    Consigue 5.000 puntos eliminando monstruos para ganar la partida. Los cuatro spawners generan enemigos y aumentan progresivamente la frecuencia. ¡Sobrevive y alcanza el objetivo!
   </p>
 
   <div class="btn-panel">
@@ -405,6 +404,24 @@ Móvil: joystick izquierdo para moverte, arrastra el dedo por la pantalla para m
     <a class="btn btn-secondary" href="index.html">
       ← Volver a InfoWorld
     </a>
+  </div>
+
+</div>
+
+<div id="menu-victoria" class="overlay" style="display:none;">
+
+  <h1>¡Objetivo completado!</h1>
+
+  <p>
+    ¡Enhorabuena! Has conseguido los <strong>5.000 puntos</strong> y has ganado la partida.<br>
+    Puntuación: <strong id="victoria-puntos">5.000</strong><br>
+    Tiempo: <strong id="victoria-tiempo">00:00</strong><br>
+    Récord: <strong id="victoria-record">0</strong>
+  </p>
+
+  <div class="btn-panel">
+    <button class="btn btn-primary" id="btn-victoria-reintentar">Jugar otra vez</button>
+    <a class="btn btn-secondary" href="index.html">← Volver a InfoWorld</a>
   </div>
 
 </div>
@@ -975,120 +992,128 @@ function crearEnemigo(spawnerIndex) {
 
   const drone = new THREE.Group();
 
+  // Criatura más detallada: piel rugosa, placas quitinosas y zonas luminosas.
   const skinMat = new THREE.MeshStandardMaterial({
-    color: 0x526b42,
-    roughness: 0.82,
-    metalness: 0.02,
+    color: 0x657b55, roughness: 0.94, metalness: 0.02,
+    flatShading: false
+  });
+  const skinLightMat = new THREE.MeshStandardMaterial({
+    color: 0x87966a, roughness: 0.9, flatShading: false
+  });
+  const armorMat = new THREE.MeshStandardMaterial({
+    color: 0x263b36, roughness: 0.48, metalness: 0.22,
     flatShading: true
   });
-  const darkMat = new THREE.MeshStandardMaterial({
-    color: 0x202a22,
-    roughness: 0.9,
-    flatShading: true
+  const armorEdgeMat = new THREE.MeshStandardMaterial({
+    color: 0x52665a, roughness: 0.58, metalness: 0.16
   });
   const hornMat = new THREE.MeshStandardMaterial({
-    color: 0x332a24,
-    roughness: 0.9,
-    flatShading: true
+    color: 0x302a27, roughness: 0.78, metalness: 0.04
   });
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff321e });
-  const glowMat = new THREE.MeshBasicMaterial({ color: 0xff6a28 });
+  const mouthMat = new THREE.MeshStandardMaterial({
+    color: 0x241d1c, roughness: 1
+  });
+  const toothMat = new THREE.MeshStandardMaterial({
+    color: 0xd8d1b3, roughness: 0.72
+  });
+  const eyeMat = new THREE.MeshStandardMaterial({
+    color: 0xff6a24, emissive: 0xff3108, emissiveIntensity: 2.2,
+    roughness: 0.25
+  });
+  const glowMat = new THREE.MeshStandardMaterial({
+    color: 0x5ee7d1, emissive: 0x16bda8,
+    emissiveIntensity: 1.65, roughness: 0.28
+  });
 
-  // Torso grande y encorvado.
-  const torso = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.72, 1),
-    skinMat
-  );
-  torso.scale.set(0.82, 1.12, 0.62);
-  torso.position.y = -0.12;
-  torso.castShadow = true;
-  torso.receiveShadow = true;
+  function pieza(geometry, material, position, scale, rotation) {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(...position);
+    if (scale) mesh.scale.set(...scale);
+    if (rotation) mesh.rotation.set(...rotation);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    drone.add(mesh);
+    return mesh;
+  }
 
-  // Cabeza y mandíbula.
-  const head = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.48, 1),
-    skinMat
-  );
-  head.scale.set(1.05, 0.92, 0.9);
-  head.position.set(0, 0.78, -0.18);
-  head.castShadow = true;
+  // Tronco robusto con pecho y abdomen diferenciados.
+  pieza(new THREE.CapsuleGeometry(0.48, 0.72, 6, 10), skinMat,
+    [0, -0.12, 0.02], [1.18, 1.0, 0.78], [0, 0, 0]);
+  pieza(new THREE.SphereGeometry(0.55, 16, 12), skinLightMat,
+    [0, 0.24, -0.12], [1.12, 0.72, 0.78]);
+  pieza(new THREE.SphereGeometry(0.38, 14, 10), skinMat,
+    [0, -0.58, -0.02], [0.92, 0.82, 0.72]);
 
-  const jaw = new THREE.Mesh(
-    new THREE.BoxGeometry(0.48, 0.2, 0.38),
-    darkMat
-  );
-  jaw.position.set(0, 0.47, -0.48);
-
-  // Dos ojos brillantes.
+  // Cabeza con frente marcada y mandíbula.
+  pieza(new THREE.SphereGeometry(0.43, 16, 12), skinMat,
+    [0, 0.78, -0.2], [1.0, 1.08, 0.9]);
+  pieza(new THREE.SphereGeometry(0.3, 12, 8), armorMat,
+    [0, 0.98, -0.31], [1.12, 0.45, 0.72]);
+  pieza(new THREE.SphereGeometry(0.28, 12, 8), mouthMat,
+    [0, 0.54, -0.53], [1.0, 0.52, 0.42]);
+  pieza(new THREE.BoxGeometry(0.42, 0.12, 0.12), toothMat,
+    [0, 0.64, -0.68], [1, 1, 1]);
   for (const side of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.105, 8, 8), eyeMat);
-    eye.position.set(side * 0.2, 0.82, -0.59);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 6), glowMat);
-    pupil.position.set(side * 0.2, 0.82, -0.675);
-    drone.add(eye, pupil);
+    pieza(new THREE.ConeGeometry(0.055, 0.18, 6), toothMat,
+      [side * 0.14, 0.56, -0.69], [1, 1, 1], [Math.PI, 0, side * 0.12]);
 
-    // Cuernos inclinados.
-    const horn = new THREE.Mesh(
-      new THREE.ConeGeometry(0.14, 0.68, 5),
-      hornMat
-    );
-    horn.position.set(side * 0.34, 1.22, -0.05);
-    horn.rotation.z = side * -0.42;
-    horn.rotation.x = -0.12;
-    horn.castShadow = true;
-    drone.add(horn);
+    // Ojos hundidos con brillo naranja.
+    pieza(new THREE.SphereGeometry(0.145, 12, 10), armorMat,
+      [side * 0.205, 0.84, -0.57], [1.18, 1.0, 0.65]);
+    pieza(new THREE.SphereGeometry(0.082, 12, 10), eyeMat,
+      [side * 0.205, 0.84, -0.625], [1, 1, 0.7]);
+    pieza(new THREE.SphereGeometry(0.025, 8, 8), toothMat,
+      [side * 0.205, 0.84, -0.65]);
 
-    // Brazos largos y garras.
-    const arm = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.14, 0.72, 3, 5),
-      skinMat
-    );
-    arm.position.set(side * 0.72, -0.18, -0.05);
-    arm.rotation.z = side * -0.55;
-    arm.castShadow = true;
-    drone.add(arm);
+    // Cuernos laterales curvados y placas de hombro.
+    pieza(new THREE.ConeGeometry(0.13, 0.58, 7), hornMat,
+      [side * 0.34, 1.25, -0.05], [0.9, 1.2, 0.9], [0, 0, -side * 0.42]);
+    pieza(new THREE.SphereGeometry(0.31, 10, 8), armorMat,
+      [side * 0.57, 0.27, 0.02], [1.15, 0.9, 1.0]);
+    pieza(new THREE.SphereGeometry(0.18, 10, 8), armorEdgeMat,
+      [side * 0.69, 0.18, -0.02], [1.0, 0.9, 0.82]);
 
-    const claw = new THREE.Mesh(
-      new THREE.ConeGeometry(0.12, 0.42, 5),
-      hornMat
-    );
-    claw.position.set(side * 0.94, -0.68, -0.12);
-    claw.rotation.z = Math.PI + side * 0.25;
-    drone.add(claw);
+    // Brazos musculosos y antebrazos protegidos.
+    pieza(new THREE.CapsuleGeometry(0.16, 0.58, 4, 8), skinMat,
+      [side * 0.68, -0.23, -0.02], [1.0, 1.12, 1.0], [0, 0, side * -0.48]);
+    pieza(new THREE.CapsuleGeometry(0.14, 0.48, 4, 8), armorMat,
+      [side * 0.84, -0.57, -0.12], [1.0, 1.0, 0.9], [0, 0, side * -0.2]);
+    pieza(new THREE.ConeGeometry(0.13, 0.4, 6), hornMat,
+      [side * 0.91, -0.88, -0.25], [1, 1, 1], [Math.PI, 0, side * 0.22]);
 
-    // Placas óseas en los hombros.
-    const shoulder = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.27, 0),
-      darkMat
-    );
-    shoulder.position.set(side * 0.58, 0.28, 0.02);
-    drone.add(shoulder);
+    // Piernas visibles para darle una silueta más natural.
+    pieza(new THREE.CapsuleGeometry(0.2, 0.42, 4, 8), skinMat,
+      [side * 0.25, -0.91, 0.05], [1, 1.0, 1.0], [0, 0, side * 0.08]);
+    pieza(new THREE.CapsuleGeometry(0.16, 0.34, 4, 8), armorMat,
+      [side * 0.27, -1.27, -0.02], [1, 1, 1]);
+    pieza(new THREE.BoxGeometry(0.3, 0.16, 0.42), hornMat,
+      [side * 0.27, -1.47, -0.15], [1, 1, 1]);
   }
 
-  // Espinas dorsales.
-  for (let i = 0; i < 3; i++) {
-    const spike = new THREE.Mesh(
-      new THREE.ConeGeometry(0.13, 0.48, 5),
-      hornMat
-    );
-    spike.position.set(0, 0.28 + i * 0.27, 0.48);
-    spike.rotation.x = Math.PI / 2.5;
-    drone.add(spike);
+  // Crestas dorsales y pequeñas protuberancias a lo largo de la espalda.
+  for (let i = 0; i < 4; i++) {
+    pieza(new THREE.ConeGeometry(0.14, 0.48, 6), hornMat,
+      [0, 0.12 + i * 0.25, 0.48], [1, 1, 1], [Math.PI / 2.4, 0, 0]);
   }
 
-  // Marca luminosa en el pecho.
-  const core = new THREE.Mesh(
-    new THREE.SphereGeometry(0.16, 8, 8),
-    glowMat
-  );
-  core.position.set(0, -0.02, -0.56);
-  drone.add(torso, head, jaw, core);
+  // Núcleo bioluminiscente en el pecho y líneas laterales.
+  pieza(new THREE.SphereGeometry(0.17, 14, 12), glowMat,
+    [0, -0.02, -0.61], [1.0, 1.18, 0.62]);
+  pieza(new THREE.TorusGeometry(0.22, 0.035, 6, 18), glowMat,
+    [0, -0.02, -0.6], [1, 1.15, 0.55], [0, 0, 0]);
+  for (const side of [-1, 1]) {
+    pieza(new THREE.SphereGeometry(0.07, 8, 8), glowMat,
+      [side * 0.43, -0.18, -0.49], [1, 1.5, 0.7]);
+  }
 
-  const eyeGlow = new THREE.PointLight(0xff4828, 1.2, 4);
-  eyeGlow.position.set(0, 0.8, -0.7);
+  const eyeGlow = new THREE.PointLight(0xff572d, 1.35, 4.5);
+  eyeGlow.position.set(0, 0.82, -0.72);
   drone.add(eyeGlow);
+  const chestGlow = new THREE.PointLight(0x31d8c0, 0.75, 3.2);
+  chestGlow.position.set(0, -0.02, -0.72);
+  drone.add(chestGlow);
 
-// Cuatro spawners fijos, uno en cada esquina del campo.
+  // Cuatro spawners fijos, uno en cada esquina del campo.
   const esquinas = [
     { x: -ARENA + 7, z: -ARENA + 7 },
     { x:  ARENA - 7, z: -ARENA + 7 },
@@ -1223,7 +1248,7 @@ function destruirEnemigo(enemigo) {
     enemigos.splice(indice, 1);
   }
 
-  puntos += 100;
+  puntos = Math.min(5000, puntos + 100);
 
   if (puntos > record) {
 
@@ -1235,6 +1260,11 @@ function destruirEnemigo(enemigo) {
   beep(180, 0.18, 'square', 0.07);
 
   actualizarHUD();
+
+  // Alcanzar 5.000 puntos termina la partida con victoria.
+  if (puntos >= 5000) {
+    victoria();
+  }
 }
 
 // ============================================
@@ -1428,6 +1458,7 @@ function empezarJuego() {
 
   $('menu-inicio').style.display = 'none';
   $('menu-gameover').style.display = 'none';
+  $('menu-victoria').style.display = 'none';
   $('menu-pausa').style.display = 'none';
 
   $('hud').style.display = 'block';
@@ -1489,12 +1520,38 @@ function gameOver() {
 }
 
 // ============================================
+// VICTORIA: OBJETIVO DE 5.000 PUNTOS
+// ============================================
+
+function victoria() {
+
+  if (!jugando) return;
+
+  jugando = false;
+  pausado = false;
+
+  puntos = 5000;
+  if (puntos > record) {
+    record = puntos;
+    localStorage.setItem(recordKey, record);
+  }
+
+  document.exitPointerLock?.();
+  $('hud').style.display = 'none';
+  $('victoria-puntos').textContent = puntos.toLocaleString('es-ES');
+  $('victoria-tiempo').textContent = formatearTiempo(tiempoPartida);
+  $('victoria-record').textContent = record.toLocaleString('es-ES');
+  $('menu-victoria').style.display = 'flex';
+}
+
+// ============================================
 // BOTONES
 // ============================================
 
 $('btn-jugar').addEventListener('click', empezarJuego);
 
 $('btn-reintentar').addEventListener('click', empezarJuego);
+$('btn-victoria-reintentar').addEventListener('click', empezarJuego);
 
 $('btn-continuar').addEventListener('click', continuarJuego);
 
@@ -1508,6 +1565,7 @@ $('btn-menu').addEventListener('click', () => {
   document.exitPointerLock?.();
 
   $('menu-pausa').style.display = 'none';
+  $('menu-victoria').style.display = 'none';
   $('hud').style.display = 'none';
   $('menu-inicio').style.display = 'flex';
 });
