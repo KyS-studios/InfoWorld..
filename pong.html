@@ -7,185 +7,178 @@
 <title>Pong Neon | InfoWorld</title>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    min-height:100vh;
+    background:radial-gradient(ellipse at center,#071a38,#020817 75%);
+    color:white;
+    font-family:Arial,sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:auto;
 }
 
-body {
-    min-height: 100vh;
-    background: radial-gradient(ellipse at center, #071a38 0%, #020817 75%);
-    color: white;
-    font-family: Arial, sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+.app{width:min(96vw,1400px);text-align:center}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:13px;
 }
 
-.app {
-    width: min(96vw, 1500px);
-    text-align: center;
+.logo{
+    color:#72baff;
+    font-size:18px;
+    font-weight:900;
+    letter-spacing:3px;
 }
 
-.top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
+.top a,.top button{
+    background:#102747;
+    color:white;
+    border:1px solid #337dc5;
+    border-radius:9px;
+    padding:11px 17px;
+    cursor:pointer;
+    font-weight:bold;
+    text-decoration:none;
+    font-size:13px;
 }
 
-.logo {
-    color: #72baff;
-    font-size: 19px;
-    font-weight: 900;
-    letter-spacing: 3px;
+.top a:hover,.top button:hover{
+    background:#174273;
 }
 
-.top button, .menu button, .pause-button {
-    background: #102747;
-    color: white;
-    border: 1px solid #337dc5;
-    border-radius: 9px;
-    padding: 10px 17px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: .2s;
+.game-container{
+    position:relative;
+    width:100%;
+    aspect-ratio:16/10;
+    max-height:78vh;
 }
 
-button:hover {
-    background: #174273;
-    transform: translateY(-1px);
+canvas{
+    width:100%;
+    height:100%;
+    display:block;
+    border-radius:12px;
+    touch-action:none;
 }
 
-.game-container {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    max-height: 78vh;
-    border-radius: 12px;
+.menu{
+    position:absolute;
+    inset:0;
+    z-index:5;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    background:rgba(2,8,23,.92);
+    border-radius:12px;
+    gap:19px;
 }
 
-canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    border-radius: 12px;
-    touch-action: none;
+.menu.hidden{display:none}
+
+.menu h1{
+    font-size:clamp(35px,7vw,75px);
+    letter-spacing:8px;
+    color:#72baff;
+    text-shadow:0 0 15px #168cff,0 0 40px #168cff;
 }
 
-.menu {
-    position: absolute;
-    inset: 0;
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    background: rgba(2, 8, 23, .91);
-    border-radius: 12px;
-    gap: 20px;
+.menu p{color:#91a9c5;font-size:14px}
+
+.difficulties{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-content:center;
 }
 
-.menu.hidden {
-    display: none;
+.difficulties button{
+    min-width:105px;
+    padding:13px 20px;
+    background:#0c1c34;
+    border:1px solid #31547c;
+    color:#a9c6e9;
+    border-radius:9px;
+    cursor:pointer;
+    font-weight:bold;
 }
 
-.menu h1 {
-    font-size: clamp(35px, 7vw, 75px);
-    letter-spacing: 8px;
-    color: #72baff;
-    text-shadow: 0 0 15px #168cff, 0 0 40px #168cff;
+.difficulties button.selected{
+    color:white;
+    background:#153c65;
+    border-color:#72baff;
+    box-shadow:0 0 13px #168cff66;
 }
 
-.menu p {
-    color: #91a9c5;
-    font-size: 14px;
+.play{
+    background:#1679e8;
+    border:1px solid #68b7ff;
+    color:white;
+    border-radius:9px;
+    padding:15px 55px;
+    font-size:17px;
+    letter-spacing:2px;
+    cursor:pointer;
+    box-shadow:0 0 20px #168cff66;
 }
 
-.difficulties {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    justify-content: center;
+.instructions{
+    color:#718aa9;
+    font-size:12px;
+    line-height:1.7;
 }
 
-.difficulties button {
-    min-width: 105px;
-    padding: 13px 20px;
-    background: #0c1c34;
-    border: 1px solid #31547c;
-    color: #a9c6e9;
-    border-radius: 9px;
-    cursor: pointer;
-    font-weight: bold;
+.bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:12px;
+    color:#7892b1;
+    font-size:12px;
 }
 
-.difficulties button.selected {
-    color: white;
-    background: #153c65;
-    border-color: #72baff;
-    box-shadow: 0 0 13px #168cff66;
-}
+.status{color:#75baff}
 
-.play {
-    background: #1679e8 !important;
-    border: 1px solid #68b7ff !important;
-    padding: 15px 55px !important;
-    font-size: 17px;
-    letter-spacing: 2px;
-    box-shadow: 0 0 20px #168cff66;
-}
-
-.instructions {
-    color: #718aa9;
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-.bottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 12px;
-    color: #7892b1;
-    font-size: 12px;
-}
-
-.status {
-    color: #75baff;
-}
-
-@media(max-width: 650px) {
-    .app { width: 98vw; }
-    .top { margin-bottom: 7px; }
-    .logo { font-size: 13px; }
-    .top button { padding: 7px 10px; }
-    .bottom { font-size: 10px; }
-    .menu { gap: 10px; }
-    .difficulties { gap: 5px; }
-    .difficulties button { min-width: 80px; padding: 9px; font-size: 12px; }
-    .instructions { font-size: 10px; }
+@media(max-width:650px){
+    body{align-items:center}
+    .app{width:98vw}
+    .top{margin-bottom:7px}
+    .logo{font-size:11px;letter-spacing:1px}
+    .top a,.top button{padding:8px;font-size:10px}
+    .game-container{max-height:75vh}
+    .menu{gap:10px}
+    .difficulties{gap:5px}
+    .difficulties button{min-width:75px;padding:9px;font-size:11px}
+    .instructions{font-size:10px}
+    .bottom{font-size:10px}
 }
 </style>
 </head>
 
 <body>
-
 <div class="app">
 
     <div class="top">
+        <a href="https://kys-studios.github.io/InfoWorld../#videojuegos">
+            ← VOLVER A INFOWORLD
+        </a>
+
         <div class="logo">INFOWORLD. / PONG</div>
-        <button id="pauseButton" class="pause-button">Ⅱ PAUSAR</button>
+
+        <button id="pauseButton">Ⅱ PAUSAR</button>
     </div>
 
     <div class="game-container">
-
-        <canvas id="game" width="1280" height="720"></canvas>
+        <canvas id="game" width="1280" height="800"></canvas>
 
         <div class="menu" id="menu">
-
             <h1 id="menuTitle">PONG</h1>
             <p id="menuDescription">ELIGE TU DIFICULTAD</p>
 
@@ -202,9 +195,7 @@ canvas {
                 MÓVIL: arrastra el dedo por tu mitad del campo<br>
                 PRIMERO EN LLEGAR A 5 PUNTOS GANA
             </div>
-
         </div>
-
     </div>
 
     <div class="bottom">
@@ -212,538 +203,519 @@ canvas {
         <span class="status" id="status">SELECCIONA UNA DIFICULTAD</span>
         <span>CPU <span style="color:#ff35e8">●</span></span>
     </div>
-
 </div>
 
 <script>
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
 
-const W = 1280;
-const H = 720;
+const W=1280,H=800;
 
-const menu = document.getElementById("menu");
-const playButton = document.getElementById("playButton");
-const pauseButton = document.getElementById("pauseButton");
-const menuTitle = document.getElementById("menuTitle");
-const menuDescription = document.getElementById("menuDescription");
-const statusText = document.getElementById("status");
+const menu=document.getElementById("menu");
+const playButton=document.getElementById("playButton");
+const pauseButton=document.getElementById("pauseButton");
+const menuTitle=document.getElementById("menuTitle");
+const menuDescription=document.getElementById("menuDescription");
+const statusText=document.getElementById("status");
 
-const GREEN = "#76ff24";
-const PINK = "#ff35e8";
-const BLUE = "#168cff";
-const WHITE = "#ffffff";
+const GREEN="#76ff24";
+const PINK="#ff35e8";
+const BLUE="#168cff";
+const WHITE="#ffffff";
 
-let difficulty = "easy";
-let running = false;
-let paused = false;
-let finished = false;
+let difficulty="easy";
+let running=false;
+let paused=false;
+let finished=false;
 
-let playerScore = 0;
-let cpuScore = 0;
+let playerScore=0;
+let cpuScore=0;
 
-const WIN_SCORE = 5;
+const WIN_SCORE=5;
 
-const player = {
-    x: 52,
-    y: H / 2,
-    width: 17,
-    height: 112,
-    speed: 760,
-    glow: GREEN
+const player={
+    x:52,y:H/2,
+    width:19,height:155,
+    speed:850
 };
 
-const cpu = {
-    x: W - 69,
-    y: H / 2,
-    width: 17,
-    height: 112,
-    speed: 390,
-    glow: PINK
+const cpu={
+    x:W-71,y:H/2,
+    width:19,height:155,
+    speed:390
 };
 
-const ball = {
-    x: W / 2,
-    y: H / 2,
-    radius: 11,
-    vx: 0,
-    vy: 0,
-    speed: 470,
-    maxSpeed: 900
+const ball={
+    x:W/2,y:H/2,
+    radius:14,
+    vx:0,vy:0,
+    speed:470,
+    maxSpeed:900
 };
 
-const levels = {
-    easy: {
-        cpuSpeed: 330,
-        reaction: 0.075,
-        error: 95,
-        ballSpeed: 420
+const levels={
+    easy:{
+        cpuSpeed:340,
+        reaction:0.075,
+        error:95,
+        ballSpeed:440
     },
-    normal: {
-        cpuSpeed: 480,
-        reaction: 0.12,
-        error: 38,
-        ballSpeed: 510
+    normal:{
+        cpuSpeed:500,
+        reaction:0.12,
+        error:38,
+        ballSpeed:520
     },
-    hard: {
-        cpuSpeed: 650,
-        reaction: 0.20,
-        error: 9,
-        ballSpeed: 570
+    hard:{
+        cpuSpeed:680,
+        reaction:0.20,
+        error:9,
+        ballSpeed:580
     }
 };
 
-let keys = {};
-let targetPlayerY = H / 2;
-let lastTime = 0;
-let cpuTarget = H / 2;
-let cpuThinkTimer = 0;
+let keys={};
+let cpuTarget=H/2;
+let cpuThinkTimer=0;
+let lastTime=0;
 
-// SELECCIÓN DE DIFICULTAD
+// DIFICULTADES
 
-document.querySelectorAll(".difficulties button").forEach(button => {
-    button.addEventListener("click", () => {
+document.querySelectorAll(".difficulties button").forEach(button=>{
+    button.addEventListener("click",()=>{
         document.querySelectorAll(".difficulties button")
-            .forEach(b => b.classList.remove("selected"));
+        .forEach(b=>b.classList.remove("selected"));
 
         button.classList.add("selected");
-        difficulty = button.dataset.level;
+        difficulty=button.dataset.level;
     });
 });
 
-// INICIO
+// INICIAR PARTIDA
 
-function startGame() {
-    playerScore = 0;
-    cpuScore = 0;
-    finished = false;
-    paused = false;
-    running = true;
+function startGame(){
+    playerScore=0;
+    cpuScore=0;
+    finished=false;
+    paused=false;
+    running=true;
 
-    player.y = H / 2;
-    cpu.y = H / 2;
+    player.y=H/2;
+    cpu.y=H/2;
 
-    cpu.speed = levels[difficulty].cpuSpeed;
+    cpu.speed=levels[difficulty].cpuSpeed;
 
-    resetBall(Math.random() < 0.5 ? 1 : -1);
+    resetBall(Math.random()<0.5?1:-1);
 
     menu.classList.add("hidden");
-    pauseButton.textContent = "Ⅱ PAUSAR";
-    statusText.textContent = "PARTIDA EN CURSO";
+    pauseButton.textContent="Ⅱ PAUSAR";
+    statusText.textContent="PARTIDA EN CURSO";
 
-    lastTime = performance.now();
+    lastTime=performance.now();
 }
 
-playButton.addEventListener("click", () => {
-    if (finished || !running || paused) {
-        startGame();
-    } else {
-        startGame();
-    }
-});
+playButton.addEventListener("click",startGame);
 
 // PELOTA
 
-function resetBall(direction) {
-    ball.x = W / 2;
-    ball.y = H / 2;
+function resetBall(direction){
+    ball.x=W/2;
+    ball.y=H/2;
+    ball.speed=levels[difficulty].ballSpeed;
 
-    ball.speed = levels[difficulty].ballSpeed;
+    const angle=(Math.random()*0.65)-0.325;
 
-    const angle = (Math.random() * 0.65) - 0.325;
+    ball.vx=direction*ball.speed*Math.cos(angle);
+    ball.vy=ball.speed*Math.sin(angle);
 
-    ball.vx = direction * ball.speed * Math.cos(angle);
-    ball.vy = ball.speed * Math.sin(angle);
-
-    cpuTarget = H / 2;
-    cpuThinkTimer = 0;
+    cpuTarget=H/2;
+    cpuThinkTimer=0;
 }
 
-function scorePoint(side) {
-    if (side === "player") {
-        playerScore++;
-    } else {
-        cpuScore++;
-    }
+// PUNTUACIÓN
 
-    if (playerScore >= WIN_SCORE || cpuScore >= WIN_SCORE) {
+function scorePoint(side){
+    if(side==="player")playerScore++;
+    else cpuScore++;
+
+    if(playerScore>=WIN_SCORE||cpuScore>=WIN_SCORE){
         finishGame();
         return;
     }
 
-    resetBall(side === "player" ? -1 : 1);
+    resetBall(side==="player"?-1:1);
 }
 
-// FINAL DE PARTIDA
+// FINAL
 
-function finishGame() {
-    running = false;
-    finished = true;
+function finishGame(){
+    running=false;
+    finished=true;
 
     menu.classList.remove("hidden");
 
-    if (playerScore >= WIN_SCORE) {
-        menuTitle.textContent = "¡VICTORIA!";
-        menuTitle.style.color = GREEN;
-        menuTitle.style.textShadow = "0 0 20px #76ff24";
-        menuDescription.textContent = "HAS DERROTADO A LA CPU";
-    } else {
-        menuTitle.textContent = "DERROTA";
-        menuTitle.style.color = PINK;
-        menuTitle.style.textShadow = "0 0 20px #ff35e8";
-        menuDescription.textContent = "LA CPU HA GANADO";
+    if(playerScore>=WIN_SCORE){
+        menuTitle.textContent="¡VICTORIA!";
+        menuTitle.style.color=GREEN;
+        menuTitle.style.textShadow="0 0 20px #76ff24";
+        menuDescription.textContent="HAS DERROTADO A LA CPU";
+    }else{
+        menuTitle.textContent="DERROTA";
+        menuTitle.style.color=PINK;
+        menuTitle.style.textShadow="0 0 20px #ff35e8";
+        menuDescription.textContent="LA CPU HA GANADO";
     }
 
-    playButton.textContent = "JUGAR OTRA VEZ";
-    statusText.textContent = "PARTIDA FINALIZADA";
+    playButton.textContent="JUGAR OTRA VEZ";
+    statusText.textContent="PARTIDA FINALIZADA";
 }
 
 // PAUSA
 
-pauseButton.addEventListener("click", () => {
-    if (!running && !paused) return;
+pauseButton.addEventListener("click",()=>{
+    if(!running&&!paused)return;
 
-    paused = !paused;
+    paused=!paused;
 
-    if (paused) {
-        pauseButton.textContent = "▶ CONTINUAR";
-        statusText.textContent = "PARTIDA PAUSADA";
-    } else {
-        pauseButton.textContent = "Ⅱ PAUSAR";
-        statusText.textContent = "PARTIDA EN CURSO";
-        lastTime = performance.now();
+    if(paused){
+        pauseButton.textContent="▶ CONTINUAR";
+        statusText.textContent="PARTIDA PAUSADA";
+    }else{
+        pauseButton.textContent="Ⅱ PAUSAR";
+        statusText.textContent="PARTIDA EN CURSO";
+        lastTime=performance.now();
     }
 });
 
 // TECLADO
 
-window.addEventListener("keydown", e => {
-    keys[e.key.toLowerCase()] = true;
+window.addEventListener("keydown",e=>{
+    keys[e.key.toLowerCase()]=true;
 
-    if (["ArrowUp", "ArrowDown", " "].includes(e.key)) {
+    if(["ArrowUp","ArrowDown"," "].includes(e.key)){
         e.preventDefault();
     }
 
-    if (e.key === "Escape" && running) {
+    if(e.key==="Escape"&&running){
         pauseButton.click();
     }
 });
 
-window.addEventListener("keyup", e => {
-    keys[e.key.toLowerCase()] = false;
+window.addEventListener("keyup",e=>{
+    keys[e.key.toLowerCase()]=false;
 });
 
-// CONTROLES TÁCTILES Y RATÓN
+// CONTROLES TÁCTILES
 
-function movePlayerFromPointer(e) {
-    const rect = canvas.getBoundingClientRect();
+function movePlayer(e){
+    const rect=canvas.getBoundingClientRect();
+    const y=(e.clientY-rect.top)*(H/rect.height);
 
-    const scaleY = H / rect.height;
-    const y = (e.clientY - rect.top) * scaleY;
-
-    targetPlayerY = Math.max(
-        player.height / 2 + 12,
-        Math.min(H - player.height / 2 - 12, y)
+    player.y=Math.max(
+        player.height/2+12,
+        Math.min(H-player.height/2-12,y)
     );
-
-    player.y = targetPlayerY;
 }
 
-canvas.addEventListener("pointerdown", e => {
+canvas.addEventListener("pointerdown",e=>{
     canvas.setPointerCapture(e.pointerId);
-    movePlayerFromPointer(e);
+    movePlayer(e);
 });
 
-canvas.addEventListener("pointermove", e => {
-    if (e.buttons > 0 || e.pointerType === "touch") {
-        movePlayerFromPointer(e);
+canvas.addEventListener("pointermove",e=>{
+    if(e.buttons>0||e.pointerType==="touch"){
+        movePlayer(e);
     }
 });
 
 // COLISIONES
 
-function collision(paddle) {
-    return (
-        ball.x - ball.radius < paddle.x + paddle.width &&
-        ball.x + ball.radius > paddle.x &&
-        ball.y + ball.radius > paddle.y - paddle.height / 2 &&
-        ball.y - ball.radius < paddle.y + paddle.height / 2
+function collision(paddle){
+    return(
+        ball.x-ball.radius<paddle.x+paddle.width&&
+        ball.x+ball.radius>paddle.x&&
+        ball.y+ball.radius>paddle.y-paddle.height/2&&
+        ball.y-ball.radius<paddle.y+paddle.height/2
     );
 }
 
-function bouncePaddle(paddle, direction) {
-    const difference = (ball.y - paddle.y) / (paddle.height / 2);
+function bouncePaddle(paddle,direction){
+    const difference=(ball.y-paddle.y)/(paddle.height/2);
+    const angle=difference*0.95;
 
-    const angle = difference * 0.95;
+    ball.speed=Math.min(ball.speed*1.045,ball.maxSpeed);
 
-    ball.speed = Math.min(ball.speed * 1.045, ball.maxSpeed);
+    ball.vx=direction*ball.speed*Math.cos(angle);
+    ball.vy=ball.speed*Math.sin(angle);
 
-    ball.vx = direction * ball.speed * Math.cos(angle);
-    ball.vy = ball.speed * Math.sin(angle);
-
-    // Evita que la pelota atraviese la pala
-
-    if (direction > 0) {
-        ball.x = paddle.x + paddle.width + ball.radius;
-    } else {
-        ball.x = paddle.x - ball.radius;
+    if(direction>0){
+        ball.x=paddle.x+paddle.width+ball.radius;
+    }else{
+        ball.x=paddle.x-ball.radius;
     }
 }
 
 // CPU
 
-function updateCPU(dt) {
-    const settings = levels[difficulty];
+function updateCPU(dt){
+    const settings=levels[difficulty];
 
-    cpuThinkTimer -= dt;
+    cpuThinkTimer-=dt;
 
-    if (cpuThinkTimer <= 0) {
-        cpuThinkTimer = settings.reaction;
+    if(cpuThinkTimer<=0){
+        cpuThinkTimer=settings.reaction;
 
-        if (ball.vx > 0) {
-            let prediction = ball.y;
+        if(ball.vx>0){
+            let prediction=ball.y;
 
-            const distance = cpu.x - ball.x;
-            const time = distance / Math.max(100, ball.vx);
+            const distance=cpu.x-ball.x;
+            const time=distance/Math.max(100,ball.vx);
 
-            prediction += ball.vy * time;
+            prediction+=ball.vy*time;
 
-            // Predicción de rebotes en paredes
+            const range=H-ball.radius*2;
+            let relative=(prediction-ball.radius)%(range*2);
 
-            const range = H - ball.radius * 2;
-            let relative = (prediction - ball.radius) % (range * 2);
+            if(relative<0)relative+=range*2;
+            if(relative>range)relative=range*2-relative;
 
-            if (relative < 0) relative += range * 2;
+            prediction=relative+ball.radius;
 
-            if (relative > range) {
-                relative = range * 2 - relative;
-            }
-
-            prediction = relative + ball.radius;
-
-            cpuTarget = prediction +
-                (Math.random() - 0.5) * settings.error;
-        } else {
-            cpuTarget = H / 2 +
-                (Math.random() - 0.5) * settings.error * 0.6;
+            cpuTarget=prediction+
+                (Math.random()-0.5)*settings.error;
+        }else{
+            cpuTarget=H/2+
+                (Math.random()-0.5)*settings.error*0.6;
         }
     }
 
-    const difference = cpuTarget - cpu.y;
-    const movement = Math.sign(difference) *
-        Math.min(Math.abs(difference), cpu.speed * dt);
+    const difference=cpuTarget-cpu.y;
 
-    cpu.y += movement;
+    cpu.y+=Math.sign(difference)*
+        Math.min(Math.abs(difference),cpu.speed*dt);
 
-    cpu.y = Math.max(
-        cpu.height / 2 + 12,
-        Math.min(H - cpu.height / 2 - 12, cpu.y)
+    cpu.y=Math.max(
+        cpu.height/2+12,
+        Math.min(H-cpu.height/2-12,cpu.y)
     );
 }
 
-// ACTUALIZACIÓN DEL JUEGO
+// ACTUALIZACIÓN
 
-function update(dt) {
-    if (!running || paused) return;
+function update(dt){
+    if(!running||paused)return;
 
-    // Jugador
+    let movement=0;
 
-    let movement = 0;
+    if(keys["w"]||keys["arrowup"])movement-=1;
+    if(keys["s"]||keys["arrowdown"])movement+=1;
 
-    if (keys["w"] || keys["arrowup"]) movement -= 1;
-    if (keys["s"] || keys["arrowdown"]) movement += 1;
+    player.y+=movement*player.speed*dt;
 
-    if (movement !== 0) {
-        player.y += movement * player.speed * dt;
-    }
-
-    player.y = Math.max(
-        player.height / 2 + 12,
-        Math.min(H - player.height / 2 - 12, player.y)
+    player.y=Math.max(
+        player.height/2+12,
+        Math.min(H-player.height/2-12,player.y)
     );
-
-    // CPU
 
     updateCPU(dt);
 
-    // Pelota
+    ball.x+=ball.vx*dt;
+    ball.y+=ball.vy*dt;
 
-    ball.x += ball.vx * dt;
-    ball.y += ball.vy * dt;
+    // PAREDES
 
-    // Paredes
-
-    if (ball.y - ball.radius <= 12) {
-        ball.y = 12 + ball.radius;
-        ball.vy = Math.abs(ball.vy);
+    if(ball.y-ball.radius<=12){
+        ball.y=12+ball.radius;
+        ball.vy=Math.abs(ball.vy);
     }
 
-    if (ball.y + ball.radius >= H - 12) {
-        ball.y = H - 12 - ball.radius;
-        ball.vy = -Math.abs(ball.vy);
+    if(ball.y+ball.radius>=H-12){
+        ball.y=H-12-ball.radius;
+        ball.vy=-Math.abs(ball.vy);
     }
 
-    // Palas
+    // PALAS
 
-    if (ball.vx < 0 && collision(player)) {
-        bouncePaddle(player, 1);
+    if(ball.vx<0&&collision(player)){
+        bouncePaddle(player,1);
     }
 
-    if (ball.vx > 0 && collision(cpu)) {
-        bouncePaddle(cpu, -1);
+    if(ball.vx>0&&collision(cpu)){
+        bouncePaddle(cpu,-1);
     }
 
-    // Puntuación
+    // PUNTOS
 
-    if (ball.x < -ball.radius) {
-        scorePoint("cpu");
-    }
-
-    if (ball.x > W + ball.radius) {
-        scorePoint("player");
-    }
+    if(ball.x<-ball.radius)scorePoint("cpu");
+    if(ball.x>W+ball.radius)scorePoint("player");
 }
 
-// DIBUJO CON NEÓN
+// DIBUJO NEÓN
 
-function drawGlowRect(x, y, w, h, color, glow = 22) {
+function glowRect(x,y,w,h,color,glow=22){
     ctx.save();
-
-    ctx.shadowColor = color;
-    ctx.shadowBlur = glow;
-    ctx.fillStyle = color;
+    ctx.shadowColor=color;
+    ctx.shadowBlur=glow;
+    ctx.fillStyle=color;
 
     ctx.beginPath();
-    ctx.roundRect(x, y, w, h, 5);
+    ctx.roundRect(x,y,w,h,7);
     ctx.fill();
 
     ctx.restore();
 }
 
-function drawGlowCircle(x, y, radius, color) {
+function glowCircle(x,y,radius,color){
     ctx.save();
 
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 25;
-    ctx.fillStyle = color;
+    // Halo exterior
+
+    const halo=ctx.createRadialGradient(
+        x,y,0,x,y,radius*3.5
+    );
+
+    halo.addColorStop(0,"rgba(255,255,255,.55)");
+    halo.addColorStop(0.35,"rgba(255,255,255,.15)");
+    halo.addColorStop(1,"rgba(255,255,255,0)");
+
+    ctx.fillStyle=halo;
+    ctx.beginPath();
+    ctx.arc(x,y,radius*3.5,0,Math.PI*2);
+    ctx.fill();
+
+    // Pelota perfectamente circular
+
+    ctx.shadowColor=color;
+    ctx.shadowBlur=24;
+    ctx.fillStyle=color;
 
     ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.arc(x,y,radius,0,Math.PI*2);
     ctx.fill();
 
     ctx.restore();
 }
 
-function drawField() {
-    // Fondo
+// CAMPO
 
-    const gradient = ctx.createLinearGradient(0, 0, 0, H);
-    gradient.addColorStop(0, "#020b20");
-    gradient.addColorStop(0.5, "#03132b");
-    gradient.addColorStop(1, "#02091b");
+function drawField(){
+    const gradient=ctx.createLinearGradient(0,0,0,H);
 
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, W, H);
+    gradient.addColorStop(0,"#020b20");
+    gradient.addColorStop(0.5,"#03132b");
+    gradient.addColorStop(1,"#02091b");
 
-    // Borde azul
+    ctx.fillStyle=gradient;
+    ctx.fillRect(0,0,W,H);
+
+    // BORDE AZUL
 
     ctx.save();
 
-    ctx.strokeStyle = BLUE;
-    ctx.lineWidth = 6;
-    ctx.shadowColor = BLUE;
-    ctx.shadowBlur = 22;
+    ctx.strokeStyle=BLUE;
+    ctx.lineWidth=6;
+    ctx.shadowColor=BLUE;
+    ctx.shadowBlur=22;
 
     ctx.beginPath();
-    ctx.roundRect(16, 16, W - 32, H - 32, 12);
+    ctx.roundRect(16,16,W-32,H-32,12);
     ctx.stroke();
 
     ctx.restore();
 
-    // DIVISIÓN CENTRAL
+    // LÍNEA DIVISORIA
 
-    for (let y = 30; y < H - 30; y += 72) {
-        drawGlowRect(W / 2 - 4, y, 8, 31, BLUE, 14);
+    for(let y=30;y<H-30;y+=72){
+        glowRect(W/2-4,y,8,31,BLUE,14);
     }
 
     // MARCADOR INTEGRADO EN EL CAMPO
 
     ctx.save();
 
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = "bold 245px Arial";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.font="bold 245px Arial";
 
-    ctx.shadowBlur = 30;
+    ctx.shadowBlur=30;
+    ctx.shadowColor=GREEN;
+    ctx.fillStyle=GREEN;
+    ctx.fillText(playerScore,W*0.31,160);
 
-    ctx.shadowColor = GREEN;
-    ctx.fillStyle = GREEN;
-    ctx.fillText(playerScore, W * 0.31, 160);
-
-    ctx.shadowColor = PINK;
-    ctx.fillStyle = PINK;
-    ctx.fillText(cpuScore, W * 0.69, 160);
+    ctx.shadowColor=PINK;
+    ctx.fillStyle=PINK;
+    ctx.fillText(cpuScore,W*0.69,160);
 
     ctx.restore();
 
-    // Dos puntos del marcador
+    // DOS PUNTOS CENTRALES
 
     ctx.save();
-    ctx.fillStyle = BLUE;
-    ctx.shadowColor = BLUE;
-    ctx.shadowBlur = 15;
 
-    ctx.fillRect(W / 2 - 12, 118, 24, 24);
-    ctx.fillRect(W / 2 - 12, 188, 24, 24);
+    ctx.fillStyle=BLUE;
+    ctx.shadowColor=BLUE;
+    ctx.shadowBlur=15;
+
+    ctx.fillRect(W/2-12,118,24,24);
+    ctx.fillRect(W/2-12,188,24,24);
 
     ctx.restore();
 }
 
-function drawGame() {
+// DIBUJAR TODO
+
+function drawGame(){
     drawField();
 
-    // PALAS
+    // PALA VERDE
 
-    drawGlowRect(
+    glowRect(
         player.x,
-        player.y - player.height / 2,
+        player.y-player.height/2,
         player.width,
         player.height,
         GREEN,
-        25
+        28
     );
 
-    drawGlowRect(
+    // PALA ROSA
+
+    glowRect(
         cpu.x,
-        cpu.y - cpu.height / 2,
+        cpu.y-cpu.height/2,
         cpu.width,
         cpu.height,
         PINK,
-        25
+        28
     );
 
-    // PELOTA
+    // PELOTA BLANCA REDONDA
 
-    drawGlowCircle(ball.x, ball.y, ball.radius, WHITE);
+    glowCircle(
+        ball.x,
+        ball.y,
+        ball.radius,
+        WHITE
+    );
 
     // PAUSA
 
-    if (paused) {
-        ctx.fillStyle = "rgba(0,0,0,.4)";
-        ctx.fillRect(0, 0, W, H);
+    if(paused){
+        ctx.fillStyle="rgba(0,0,0,.4)";
+        ctx.fillRect(0,0,W,H);
 
-        ctx.font = "bold 55px Arial";
-        ctx.textAlign = "center";
-        ctx.fillStyle = WHITE;
-        ctx.fillText("PAUSA", W / 2, H / 2);
+        ctx.font="bold 55px Arial";
+        ctx.textAlign="center";
+        ctx.fillStyle=WHITE;
+        ctx.fillText("PAUSA",W/2,H/2);
     }
 }
 
-// BUCLE PRINCIPAL
+// BUCLE
 
-function loop(timestamp) {
-    const dt = Math.min((timestamp - lastTime) / 1000, 0.035);
-    lastTime = timestamp;
+function loop(timestamp){
+    const dt=Math.min((timestamp-lastTime)/1000,0.035);
+    lastTime=timestamp;
 
     update(dt);
     drawGame();
@@ -753,18 +725,19 @@ function loop(timestamp) {
 
 // PREPARACIÓN
 
-player.y = H / 2;
-cpu.y = H / 2;
-ball.x = W / 2;
-ball.y = H / 2;
+player.y=H/2;
+cpu.y=H/2;
+
+ball.x=W/2;
+ball.y=H/2;
 
 drawGame();
-requestAnimationFrame(timestamp => {
-    lastTime = timestamp;
+
+requestAnimationFrame(timestamp=>{
+    lastTime=timestamp;
     loop(timestamp);
 });
 
 </script>
-
 </body>
 </html>
