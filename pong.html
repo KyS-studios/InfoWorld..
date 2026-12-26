@@ -20,50 +20,62 @@ body{
     overflow:auto;
 }
 
-.app{width:min(96vw,1400px);text-align:center}
+.app{
+    width:min(96vw,1300px);
+    margin:auto;
+}
 
 .top{
     display:flex;
-    justify-content:space-between;
     align-items:center;
-    gap:10px;
-    margin-bottom:13px;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:12px;
 }
 
 .logo{
     color:#72baff;
-    font-size:18px;
     font-weight:900;
-    letter-spacing:3px;
+    letter-spacing:2px;
+    font-size:17px;
 }
 
-.top a,.top button{
+.top button,.top a{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
     background:#102747;
     color:white;
     border:1px solid #337dc5;
     border-radius:9px;
-    padding:11px 17px;
+    padding:11px 15px;
     cursor:pointer;
-    font-weight:bold;
     text-decoration:none;
     font-size:13px;
+    font-weight:bold;
+    white-space:nowrap;
 }
 
-.top a:hover,.top button:hover{
+.top button:hover,.top a:hover{
     background:#174273;
+}
+
+#restartButton{
+    border-color:#76ff24;
+    color:#9cff60;
 }
 
 .game-container{
     position:relative;
     width:100%;
-    aspect-ratio:16/10;
-    max-height:78vh;
+    aspect-ratio:64/45;
+    border-radius:12px;
 }
 
 canvas{
+    display:block;
     width:100%;
     height:100%;
-    display:block;
     border-radius:12px;
     touch-action:none;
 }
@@ -72,25 +84,28 @@ canvas{
     position:absolute;
     inset:0;
     z-index:5;
+    background:rgba(2,8,23,.94);
+    border-radius:12px;
     display:flex;
     align-items:center;
     justify-content:center;
     flex-direction:column;
-    background:rgba(2,8,23,.92);
-    border-radius:12px;
-    gap:19px;
+    gap:18px;
 }
 
 .menu.hidden{display:none}
 
 .menu h1{
     font-size:clamp(35px,7vw,75px);
-    letter-spacing:8px;
+    letter-spacing:7px;
     color:#72baff;
     text-shadow:0 0 15px #168cff,0 0 40px #168cff;
 }
 
-.menu p{color:#91a9c5;font-size:14px}
+.menu p{
+    color:#91a9c5;
+    font-size:14px;
+}
 
 .difficulties{
     display:flex;
@@ -132,7 +147,8 @@ canvas{
 .instructions{
     color:#718aa9;
     font-size:12px;
-    line-height:1.7;
+    text-align:center;
+    line-height:1.8;
 }
 
 .bottom{
@@ -147,17 +163,17 @@ canvas{
 .status{color:#75baff}
 
 @media(max-width:650px){
-    body{align-items:center}
     .app{width:98vw}
-    .top{margin-bottom:7px}
-    .logo{font-size:11px;letter-spacing:1px}
-    .top a,.top button{padding:8px;font-size:10px}
-    .game-container{max-height:75vh}
-    .menu{gap:10px}
+    .top{gap:4px;margin-bottom:7px}
+    .logo{font-size:10px;letter-spacing:0}
+    .top button,.top a{font-size:9px;padding:8px 6px}
+    .game-container{aspect-ratio:64/45}
+    .menu{gap:9px}
+    .menu h1{font-size:35px}
     .difficulties{gap:5px}
     .difficulties button{min-width:75px;padding:9px;font-size:11px}
     .instructions{font-size:10px}
-    .bottom{font-size:10px}
+    .bottom{font-size:9px}
 }
 </style>
 </head>
@@ -166,36 +182,49 @@ canvas{
 <div class="app">
 
     <div class="top">
+
         <a href="https://kys-studios.github.io/InfoWorld../#videojuegos">
-            ← VOLVER A INFOWORLD
+            ← INFOWORLD
         </a>
 
-        <div class="logo">INFOWORLD. / PONG</div>
+        <div class="logo">PONG NEON</div>
+
+        <button id="restartButton">↻ REINICIAR</button>
 
         <button id="pauseButton">Ⅱ PAUSAR</button>
+
     </div>
 
     <div class="game-container">
-        <canvas id="game" width="1280" height="800"></canvas>
+
+        <canvas id="game" width="1280" height="900"></canvas>
 
         <div class="menu" id="menu">
+
             <h1 id="menuTitle">PONG</h1>
+
             <p id="menuDescription">ELIGE TU DIFICULTAD</p>
 
             <div class="difficulties">
+
                 <button data-level="easy" class="selected">FÁCIL</button>
+
                 <button data-level="normal">NORMAL</button>
+
                 <button data-level="hard">DIFÍCIL</button>
+
             </div>
 
             <button class="play" id="playButton">JUGAR</button>
 
             <div class="instructions">
                 JUGADOR: W / S o ↑ / ↓<br>
-                MÓVIL: arrastra el dedo por tu mitad del campo<br>
+                MÓVIL: arrastra el dedo por el campo<br>
                 PRIMERO EN LLEGAR A 5 PUNTOS GANA
             </div>
+
         </div>
+
     </div>
 
     <div class="bottom">
@@ -203,17 +232,21 @@ canvas{
         <span class="status" id="status">SELECCIONA UNA DIFICULTAD</span>
         <span>CPU <span style="color:#ff35e8">●</span></span>
     </div>
+
 </div>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 
-const W=1280,H=800;
+const W=1280;
+const H=900;
 
 const menu=document.getElementById("menu");
 const playButton=document.getElementById("playButton");
 const pauseButton=document.getElementById("pauseButton");
+const restartButton=document.getElementById("restartButton");
+
 const menuTitle=document.getElementById("menuTitle");
 const menuDescription=document.getElementById("menuDescription");
 const statusText=document.getElementById("status");
@@ -234,43 +267,51 @@ let cpuScore=0;
 const WIN_SCORE=5;
 
 const player={
-    x:52,y:H/2,
-    width:19,height:155,
-    speed:850
+    x:55,
+    y:H/2,
+    width:20,
+    height:175,
+    speed:900
 };
 
 const cpu={
-    x:W-71,y:H/2,
-    width:19,height:155,
+    x:W-75,
+    y:H/2,
+    width:20,
+    height:175,
     speed:390
 };
 
 const ball={
-    x:W/2,y:H/2,
-    radius:14,
-    vx:0,vy:0,
-    speed:470,
-    maxSpeed:900
+    x:W/2,
+    y:H/2,
+    radius:16,
+    vx:0,
+    vy:0,
+    speed:480,
+    maxSpeed:950
 };
 
 const levels={
     easy:{
-        cpuSpeed:340,
+        cpuSpeed:350,
         reaction:0.075,
-        error:95,
-        ballSpeed:440
+        error:100,
+        ballSpeed:450
     },
+
     normal:{
-        cpuSpeed:500,
+        cpuSpeed:510,
         reaction:0.12,
-        error:38,
-        ballSpeed:520
+        error:40,
+        ballSpeed:530
     },
+
     hard:{
-        cpuSpeed:680,
+        cpuSpeed:690,
         reaction:0.20,
-        error:9,
-        ballSpeed:580
+        error:10,
+        ballSpeed:590
     }
 };
 
@@ -282,20 +323,27 @@ let lastTime=0;
 // DIFICULTADES
 
 document.querySelectorAll(".difficulties button").forEach(button=>{
+
     button.addEventListener("click",()=>{
+
         document.querySelectorAll(".difficulties button")
-        .forEach(b=>b.classList.remove("selected"));
+            .forEach(b=>b.classList.remove("selected"));
 
         button.classList.add("selected");
+
         difficulty=button.dataset.level;
+
     });
+
 });
 
 // INICIAR PARTIDA
 
 function startGame(){
+
     playerScore=0;
     cpuScore=0;
+
     finished=false;
     paused=false;
     running=true;
@@ -308,19 +356,43 @@ function startGame(){
     resetBall(Math.random()<0.5?1:-1);
 
     menu.classList.add("hidden");
+
+    menuTitle.textContent="PONG";
+    menuTitle.style.color="#72baff";
+    menuTitle.style.textShadow="0 0 15px #168cff";
+
+    playButton.textContent="JUGAR";
+
     pauseButton.textContent="Ⅱ PAUSAR";
+
     statusText.textContent="PARTIDA EN CURSO";
 
     lastTime=performance.now();
+
 }
 
+// BOTÓN JUGAR
+
 playButton.addEventListener("click",startGame);
+
+// BOTÓN REINICIAR
+
+restartButton.addEventListener("click",()=>{
+
+    // Reinicia completamente la partida
+    // incluso si estaba pausada o había terminado.
+
+    startGame();
+
+});
 
 // PELOTA
 
 function resetBall(direction){
+
     ball.x=W/2;
     ball.y=H/2;
+
     ball.speed=levels[difficulty].ballSpeed;
 
     const angle=(Math.random()*0.65)-0.325;
@@ -330,66 +402,91 @@ function resetBall(direction){
 
     cpuTarget=H/2;
     cpuThinkTimer=0;
+
 }
 
 // PUNTUACIÓN
 
 function scorePoint(side){
-    if(side==="player")playerScore++;
-    else cpuScore++;
+
+    if(side==="player"){
+        playerScore++;
+    }else{
+        cpuScore++;
+    }
 
     if(playerScore>=WIN_SCORE||cpuScore>=WIN_SCORE){
+
         finishGame();
         return;
+
     }
 
     resetBall(side==="player"?-1:1);
+
 }
 
 // FINAL
 
 function finishGame(){
+
     running=false;
     finished=true;
 
     menu.classList.remove("hidden");
 
     if(playerScore>=WIN_SCORE){
+
         menuTitle.textContent="¡VICTORIA!";
         menuTitle.style.color=GREEN;
-        menuTitle.style.textShadow="0 0 20px #76ff24";
+        menuTitle.style.textShadow="0 0 25px #76ff24";
+
         menuDescription.textContent="HAS DERROTADO A LA CPU";
+
     }else{
+
         menuTitle.textContent="DERROTA";
         menuTitle.style.color=PINK;
-        menuTitle.style.textShadow="0 0 20px #ff35e8";
+        menuTitle.style.textShadow="0 0 25px #ff35e8";
+
         menuDescription.textContent="LA CPU HA GANADO";
+
     }
 
     playButton.textContent="JUGAR OTRA VEZ";
+
     statusText.textContent="PARTIDA FINALIZADA";
+
 }
 
 // PAUSA
 
 pauseButton.addEventListener("click",()=>{
+
     if(!running&&!paused)return;
 
     paused=!paused;
 
     if(paused){
+
         pauseButton.textContent="▶ CONTINUAR";
         statusText.textContent="PARTIDA PAUSADA";
+
     }else{
+
         pauseButton.textContent="Ⅱ PAUSAR";
         statusText.textContent="PARTIDA EN CURSO";
+
         lastTime=performance.now();
+
     }
+
 });
 
 // TECLADO
 
 window.addEventListener("keydown",e=>{
+
     keys[e.key.toLowerCase()]=true;
 
     if(["ArrowUp","ArrowDown"," "].includes(e.key)){
@@ -399,6 +496,7 @@ window.addEventListener("keydown",e=>{
     if(e.key==="Escape"&&running){
         pauseButton.click();
     }
+
 });
 
 window.addEventListener("keyup",e=>{
@@ -408,39 +506,53 @@ window.addEventListener("keyup",e=>{
 // CONTROLES TÁCTILES
 
 function movePlayer(e){
+
     const rect=canvas.getBoundingClientRect();
+
     const y=(e.clientY-rect.top)*(H/rect.height);
 
     player.y=Math.max(
         player.height/2+12,
         Math.min(H-player.height/2-12,y)
     );
+
 }
 
 canvas.addEventListener("pointerdown",e=>{
+
     canvas.setPointerCapture(e.pointerId);
     movePlayer(e);
+
 });
 
 canvas.addEventListener("pointermove",e=>{
+
     if(e.buttons>0||e.pointerType==="touch"){
         movePlayer(e);
     }
+
 });
 
 // COLISIONES
 
 function collision(paddle){
+
     return(
+
         ball.x-ball.radius<paddle.x+paddle.width&&
         ball.x+ball.radius>paddle.x&&
+
         ball.y+ball.radius>paddle.y-paddle.height/2&&
         ball.y-ball.radius<paddle.y+paddle.height/2
+
     );
+
 }
 
 function bouncePaddle(paddle,direction){
+
     const difference=(ball.y-paddle.y)/(paddle.height/2);
+
     const angle=difference*0.95;
 
     ball.speed=Math.min(ball.speed*1.045,ball.maxSpeed);
@@ -453,19 +565,23 @@ function bouncePaddle(paddle,direction){
     }else{
         ball.x=paddle.x-ball.radius;
     }
+
 }
 
 // CPU
 
 function updateCPU(dt){
+
     const settings=levels[difficulty];
 
     cpuThinkTimer-=dt;
 
     if(cpuThinkTimer<=0){
+
         cpuThinkTimer=settings.reaction;
 
         if(ball.vx>0){
+
             let prediction=ball.y;
 
             const distance=cpu.x-ball.x;
@@ -474,19 +590,27 @@ function updateCPU(dt){
             prediction+=ball.vy*time;
 
             const range=H-ball.radius*2;
+
             let relative=(prediction-ball.radius)%(range*2);
 
             if(relative<0)relative+=range*2;
-            if(relative>range)relative=range*2-relative;
+
+            if(relative>range){
+                relative=range*2-relative;
+            }
 
             prediction=relative+ball.radius;
 
             cpuTarget=prediction+
                 (Math.random()-0.5)*settings.error;
+
         }else{
+
             cpuTarget=H/2+
                 (Math.random()-0.5)*settings.error*0.6;
+
         }
+
     }
 
     const difference=cpuTarget-cpu.y;
@@ -498,11 +622,13 @@ function updateCPU(dt){
         cpu.height/2+12,
         Math.min(H-cpu.height/2-12,cpu.y)
     );
+
 }
 
 // ACTUALIZACIÓN
 
 function update(dt){
+
     if(!running||paused)return;
 
     let movement=0;
@@ -522,23 +648,31 @@ function update(dt){
     ball.x+=ball.vx*dt;
     ball.y+=ball.vy*dt;
 
-    // PAREDES
+    // PARED SUPERIOR
 
     if(ball.y-ball.radius<=12){
+
         ball.y=12+ball.radius;
         ball.vy=Math.abs(ball.vy);
+
     }
+
+    // PARED INFERIOR
 
     if(ball.y+ball.radius>=H-12){
+
         ball.y=H-12-ball.radius;
         ball.vy=-Math.abs(ball.vy);
+
     }
 
-    // PALAS
+    // PALA VERDE
 
     if(ball.vx<0&&collision(player)){
         bouncePaddle(player,1);
     }
+
+    // PALA ROSA
 
     if(ball.vx>0&&collision(cpu)){
         bouncePaddle(cpu,-1);
@@ -546,14 +680,22 @@ function update(dt){
 
     // PUNTOS
 
-    if(ball.x<-ball.radius)scorePoint("cpu");
-    if(ball.x>W+ball.radius)scorePoint("player");
+    if(ball.x<-ball.radius){
+        scorePoint("cpu");
+    }
+
+    if(ball.x>W+ball.radius){
+        scorePoint("player");
+    }
+
 }
 
 // DIBUJO NEÓN
 
-function glowRect(x,y,w,h,color,glow=22){
+function glowRect(x,y,w,h,color,glow=25){
+
     ctx.save();
+
     ctx.shadowColor=color;
     ctx.shadowBlur=glow;
     ctx.fillStyle=color;
@@ -563,46 +705,54 @@ function glowRect(x,y,w,h,color,glow=22){
     ctx.fill();
 
     ctx.restore();
+
 }
 
-function glowCircle(x,y,radius,color){
+// PELOTA PERFECTAMENTE CIRCULAR
+
+function drawBall(x,y,radius){
+
     ctx.save();
 
-    // Halo exterior
+    // Halo exterior circular
 
     const halo=ctx.createRadialGradient(
-        x,y,0,x,y,radius*3.5
+        x,y,0,
+        x,y,radius*3.5
     );
 
     halo.addColorStop(0,"rgba(255,255,255,.55)");
-    halo.addColorStop(0.35,"rgba(255,255,255,.15)");
+    halo.addColorStop(.35,"rgba(255,255,255,.18)");
     halo.addColorStop(1,"rgba(255,255,255,0)");
 
     ctx.fillStyle=halo;
+
     ctx.beginPath();
     ctx.arc(x,y,radius*3.5,0,Math.PI*2);
     ctx.fill();
 
-    // Pelota perfectamente circular
+    // Círculo principal
 
-    ctx.shadowColor=color;
-    ctx.shadowBlur=24;
-    ctx.fillStyle=color;
+    ctx.shadowColor=WHITE;
+    ctx.shadowBlur=25;
+    ctx.fillStyle=WHITE;
 
     ctx.beginPath();
     ctx.arc(x,y,radius,0,Math.PI*2);
     ctx.fill();
 
     ctx.restore();
+
 }
 
 // CAMPO
 
 function drawField(){
+
     const gradient=ctx.createLinearGradient(0,0,0,H);
 
     gradient.addColorStop(0,"#020b20");
-    gradient.addColorStop(0.5,"#03132b");
+    gradient.addColorStop(.5,"#03132b");
     gradient.addColorStop(1,"#02091b");
 
     ctx.fillStyle=gradient;
@@ -623,10 +773,19 @@ function drawField(){
 
     ctx.restore();
 
-    // LÍNEA DIVISORIA
+    // LÍNEA DIVISORIA CENTRAL
 
     for(let y=30;y<H-30;y+=72){
-        glowRect(W/2-4,y,8,31,BLUE,14);
+
+        glowRect(
+            W/2-4,
+            y,
+            8,
+            31,
+            BLUE,
+            14
+        );
+
     }
 
     // MARCADOR INTEGRADO EN EL CAMPO
@@ -638,13 +797,16 @@ function drawField(){
     ctx.font="bold 245px Arial";
 
     ctx.shadowBlur=30;
+
     ctx.shadowColor=GREEN;
     ctx.fillStyle=GREEN;
-    ctx.fillText(playerScore,W*0.31,160);
+
+    ctx.fillText(playerScore,W*.31,160);
 
     ctx.shadowColor=PINK;
     ctx.fillStyle=PINK;
-    ctx.fillText(cpuScore,W*0.69,160);
+
+    ctx.fillText(cpuScore,W*.69,160);
 
     ctx.restore();
 
@@ -660,14 +822,16 @@ function drawField(){
     ctx.fillRect(W/2-12,188,24,24);
 
     ctx.restore();
+
 }
 
 // DIBUJAR TODO
 
 function drawGame(){
+
     drawField();
 
-    // PALA VERDE
+    // PALA VERDE MÁS LARGA
 
     glowRect(
         player.x,
@@ -678,7 +842,7 @@ function drawGame(){
         28
     );
 
-    // PALA ROSA
+    // PALA ROSA MÁS LARGA
 
     glowRect(
         cpu.x,
@@ -689,38 +853,44 @@ function drawGame(){
         28
     );
 
-    // PELOTA BLANCA REDONDA
+    // PELOTA REDONDA
 
-    glowCircle(
+    drawBall(
         ball.x,
         ball.y,
-        ball.radius,
-        WHITE
+        ball.radius
     );
 
     // PAUSA
 
     if(paused){
+
         ctx.fillStyle="rgba(0,0,0,.4)";
         ctx.fillRect(0,0,W,H);
 
-        ctx.font="bold 55px Arial";
+        ctx.font="bold 65px Arial";
         ctx.textAlign="center";
         ctx.fillStyle=WHITE;
+
         ctx.fillText("PAUSA",W/2,H/2);
+
     }
+
 }
 
-// BUCLE
+// BUCLE PRINCIPAL
 
 function loop(timestamp){
-    const dt=Math.min((timestamp-lastTime)/1000,0.035);
+
+    const dt=Math.min((timestamp-lastTime)/1000,.035);
+
     lastTime=timestamp;
 
     update(dt);
     drawGame();
 
     requestAnimationFrame(loop);
+
 }
 
 // PREPARACIÓN
@@ -734,8 +904,10 @@ ball.y=H/2;
 drawGame();
 
 requestAnimationFrame(timestamp=>{
+
     lastTime=timestamp;
     loop(timestamp);
+
 });
 
 </script>
