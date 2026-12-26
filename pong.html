@@ -1,915 +1,517 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Pong Neon | InfoWorld</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pong Neon - InfoWorld</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-
-body{
-    min-height:100vh;
-    background:radial-gradient(ellipse at center,#071a38,#020817 75%);
-    color:white;
-    font-family:Arial,sans-serif;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    overflow:auto;
+:root {
+  --bg: #050b1b;
+  --blue: #258cff;
+  --green: #76ff24;
+  --pink: #ff35e8;
+  --white: #f5fbff;
 }
-
-.app{
-    width:min(96vw,1300px);
-    margin:auto;
+* { box-sizing: border-box; }
+html, body { width:100%; height:100%; margin:0; }
+body {
+  min-height:100dvh;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+  color:var(--white);
+  font-family:Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(24,78,155,.22), transparent 58%),
+    linear-gradient(135deg,#030816,#08152d 55%,#030816);
 }
-
-.top{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:8px;
-    margin-bottom:12px;
+.app {
+  width:min(96vw, 1280px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
 }
-
-.logo{
-    color:#72baff;
-    font-weight:900;
-    letter-spacing:2px;
-    font-size:17px;
+.topbar {
+  width:100%;
+  min-height:42px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
 }
-
-.top button,.top a{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    background:#102747;
-    color:white;
-    border:1px solid #337dc5;
-    border-radius:9px;
-    padding:11px 15px;
-    cursor:pointer;
-    text-decoration:none;
-    font-size:13px;
-    font-weight:bold;
-    white-space:nowrap;
+.brand {
+  color:#dcecff;
+  font-size:clamp(17px,2vw,24px);
+  font-weight:900;
+  letter-spacing:4px;
+  text-shadow:0 0 15px rgba(37,140,255,.7);
 }
-
-.top button:hover,.top a:hover{
-    background:#174273;
+.actions { display:flex; align-items:center; gap:8px; }
+button, .back {
+  border:1px solid rgba(93,169,255,.65);
+  color:#eaf5ff;
+  background:rgba(13,37,75,.82);
+  border-radius:8px;
+  padding:10px 14px;
+  font-weight:800;
+  font-size:12px;
+  letter-spacing:.7px;
+  text-decoration:none;
+  cursor:pointer;
+  transition:background .15s, transform .15s, box-shadow .15s;
 }
-
-#restartButton{
-    border-color:#76ff24;
-    color:#9cff60;
+button:hover, .back:hover {
+  background:rgba(31,91,165,.9);
+  box-shadow:0 0 16px rgba(37,140,255,.35);
+  transform:translateY(-1px);
 }
-
-.game-container{
-    position:relative;
-    width:100%;
-    aspect-ratio:64/45;
-    border-radius:12px;
+button:focus-visible, .back:focus-visible { outline:2px solid white; outline-offset:3px; }
+.app:fullscreen {
+  width:100vw;
+  height:100dvh;
+  max-width:none;
+  padding:12px 2vw;
+  justify-content:center;
+  background:linear-gradient(135deg,#030816,#08152d 55%,#030816);
 }
-
-canvas{
-    display:block;
-    width:100%;
-    height:100%;
-    border-radius:12px;
-    touch-action:none;
+.app:fullscreen .game-container {
+  width:min(96vw, calc((100dvh - 125px) * 16 / 9));
+  max-height:calc(100dvh - 125px);
 }
-
-.menu{
-    position:absolute;
-    inset:0;
-    z-index:5;
-    background:rgba(2,8,23,.94);
-    border-radius:12px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    flex-direction:column;
-    gap:18px;
+.game-container {
+  position:relative;
+  width:min(96vw, calc((100dvh - 105px) * 16 / 9));
+  max-height:calc(100dvh - 105px);
+  aspect-ratio:16 / 9;
+  overflow:hidden;
+  border:2px solid rgba(56,151,255,.95);
+  border-radius:12px;
+  background:#050d20;
+  box-shadow:0 0 12px rgba(31,132,255,.75), 0 0 42px rgba(31,132,255,.25), inset 0 0 28px rgba(31,132,255,.08);
 }
-
-.menu.hidden{display:none}
-
-.menu h1{
-    font-size:clamp(35px,7vw,75px);
-    letter-spacing:7px;
-    color:#72baff;
-    text-shadow:0 0 15px #168cff,0 0 40px #168cff;
+canvas { display:block; width:100%; height:100%; touch-action:none; }
+.bottom-note {
+  width:100%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  color:#91a9c9;
+  font-size:12px;
 }
-
-.menu p{
-    color:#91a9c5;
-    font-size:14px;
+.bottom-note strong { color:#d9eaff; }
+.overlay {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:16px;
+  padding:20px;
+  text-align:center;
+  background:rgba(2,8,22,.86);
+  backdrop-filter:blur(7px);
 }
-
-.difficulties{
-    display:flex;
-    gap:12px;
-    flex-wrap:wrap;
-    justify-content:center;
+.overlay.hidden { display:none; }
+.overlay h1 {
+  margin:0;
+  color:white;
+  font-size:clamp(34px,6vw,72px);
+  letter-spacing:5px;
+  text-shadow:0 0 12px #258cff, 0 0 32px rgba(37,140,255,.8);
 }
-
-.difficulties button{
-    min-width:105px;
-    padding:13px 20px;
-    background:#0c1c34;
-    border:1px solid #31547c;
-    color:#a9c6e9;
-    border-radius:9px;
-    cursor:pointer;
-    font-weight:bold;
+.overlay p { margin:0; color:#b8cce8; }
+.difficulty { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.difficulty button { min-width:105px; }
+.difficulty button.selected {
+  color:#06101e;
+  background:var(--green);
+  border-color:var(--green);
+  box-shadow:0 0 18px rgba(118,255,36,.55);
 }
-
-.difficulties button.selected{
-    color:white;
-    background:#153c65;
-    border-color:#72baff;
-    box-shadow:0 0 13px #168cff66;
+.primary {
+  min-width:170px;
+  padding:13px 22px;
+  color:#04101f;
+  background:var(--blue);
+  border-color:#79baff;
+  font-size:14px;
+  box-shadow:0 0 20px rgba(37,140,255,.45);
 }
-
-.play{
-    background:#1679e8;
-    border:1px solid #68b7ff;
-    color:white;
-    border-radius:9px;
-    padding:15px 55px;
-    font-size:17px;
-    letter-spacing:2px;
-    cursor:pointer;
-    box-shadow:0 0 20px #168cff66;
-}
-
-.instructions{
-    color:#718aa9;
-    font-size:12px;
-    text-align:center;
-    line-height:1.8;
-}
-
-.bottom{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-top:12px;
-    color:#7892b1;
-    font-size:12px;
-}
-
-.status{color:#75baff}
-
-@media(max-width:650px){
-    .app{width:98vw}
-    .top{gap:4px;margin-bottom:7px}
-    .logo{font-size:10px;letter-spacing:0}
-    .top button,.top a{font-size:9px;padding:8px 6px}
-    .game-container{aspect-ratio:64/45}
-    .menu{gap:9px}
-    .menu h1{font-size:35px}
-    .difficulties{gap:5px}
-    .difficulties button{min-width:75px;padding:9px;font-size:11px}
-    .instructions{font-size:10px}
-    .bottom{font-size:9px}
+.primary:hover { background:#65b2ff; }
+#message { min-height:20px; font-weight:700; color:#fff; }
+@media (max-width:700px) {
+  body { padding:7px; }
+  .app { width:100%; gap:7px; }
+  .topbar { flex-wrap:wrap; justify-content:center; }
+  .brand { order:-1; width:100%; text-align:center; }
+  .actions { justify-content:center; flex-wrap:wrap; }
+  .game-container { width:min(98vw, calc((100dvh - 150px) * 16 / 9)); max-height:calc(100dvh - 150px); }
+  button,.back { padding:8px 10px; font-size:10px; }
+  .bottom-note { font-size:10px; }
 }
 </style>
 </head>
-
 <body>
-<div class="app">
-
-    <div class="top">
-
-        <a href="https://kys-studios.github.io/InfoWorld../#videojuegos">
-            ← INFOWORLD
-        </a>
-
-        <div class="logo">PONG NEON</div>
-
-        <button id="restartButton">↻ REINICIAR</button>
-
-        <button id="pauseButton">Ⅱ PAUSAR</button>
-
+<main class="app">
+  <header class="topbar">
+    <a class="back" href="https://kys-studios.github.io/InfoWorld../#videojuegos">← VOLVER A INFOWORLD</a>
+    <div class="brand">PONG NEON</div>
+    <div class="actions">
+      <button id="restartBtn" type="button">↻ REINICIAR</button>
+      <button id="pauseBtn" type="button">Ⅱ PAUSAR</button>
+      <button id="fullscreenBtn" type="button" aria-label="Entrar en pantalla completa">⛶ PANTALLA COMPLETA</button>
     </div>
+  </header>
 
-    <div class="game-container">
-
-        <canvas id="game" width="1280" height="900"></canvas>
-
-        <div class="menu" id="menu">
-
-            <h1 id="menuTitle">PONG</h1>
-
-            <p id="menuDescription">ELIGE TU DIFICULTAD</p>
-
-            <div class="difficulties">
-
-                <button data-level="easy" class="selected">FÁCIL</button>
-
-                <button data-level="normal">NORMAL</button>
-
-                <button data-level="hard">DIFÍCIL</button>
-
-            </div>
-
-            <button class="play" id="playButton">JUGAR</button>
-
-            <div class="instructions">
-                JUGADOR: W / S o ↑ / ↓<br>
-                MÓVIL: arrastra el dedo por el campo<br>
-                PRIMERO EN LLEGAR A 5 PUNTOS GANA
-            </div>
-
-        </div>
-
+  <section class="game-container" aria-label="Juego Pong">
+    <canvas id="game" width="1280" height="720"></canvas>
+    <div class="overlay" id="menu">
+      <h1>PONG</h1>
+      <p>Elige la dificultad y juega contra la CPU</p>
+      <div class="difficulty">
+        <button type="button" data-difficulty="easy" class="selected">FÁCIL</button>
+        <button type="button" data-difficulty="normal">NORMAL</button>
+        <button type="button" data-difficulty="hard">DIFÍCIL</button>
+      </div>
+      <button class="primary" id="playBtn" type="button">JUGAR</button>
+      <p>Primero en llegar a 5 puntos gana</p>
     </div>
-
-    <div class="bottom">
-        <span>JUGADOR <span style="color:#76ff24">●</span></span>
-        <span class="status" id="status">SELECCIONA UNA DIFICULTAD</span>
-        <span>CPU <span style="color:#ff35e8">●</span></span>
+    <div class="overlay hidden" id="endMenu">
+      <h1 id="endTitle">¡VICTORIA!</h1>
+      <p id="endText">Pulsa reiniciar para jugar otra vez.</p>
+      <button class="primary" id="againBtn" type="button">JUGAR OTRA VEZ</button>
     </div>
+  </section>
 
-</div>
+  <footer class="bottom-note">
+    <span><strong>CONTROLES:</strong> W / S o ↑ / ↓ · También puedes arrastrar el dedo o ratón por el campo.</span>
+    <span><strong>OBJETIVO:</strong> 5 puntos</span>
+  </footer>
+</main>
 
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
+(() => {
+  "use strict";
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const W = 1280, H = 720;
+  const menu = document.getElementById("menu");
+  const endMenu = document.getElementById("endMenu");
+  const pauseBtn = document.getElementById("pauseBtn");
+  const playBtn = document.getElementById("playBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const againBtn = document.getElementById("againBtn");
+  const fullscreenBtn = document.getElementById("fullscreenBtn");
+  const app = document.querySelector(".app");
+  const difficultyButtons = [...document.querySelectorAll("[data-difficulty]")];
 
-const W=1280;
-const H=900;
+  const settings = {
+    easy:   { cpuSpeed: 390, error: 105, reaction: 0.105 },
+    normal: { cpuSpeed: 510, error: 55, reaction: 0.075 },
+    hard:   { cpuSpeed: 650, error: 18, reaction: 0.045 }
+  };
+  let difficulty = "easy";
+  let running = false, paused = false, gameOver = false;
+  let playerScore = 0, cpuScore = 0;
+  let lastTime = 0, animationId = 0, serveDirection = 1;
+  let pointerActive = false;
+  let cpuTarget = H / 2;
 
-const menu=document.getElementById("menu");
-const playButton=document.getElementById("playButton");
-const pauseButton=document.getElementById("pauseButton");
-const restartButton=document.getElementById("restartButton");
+  const paddle = {
+    width: 20,
+    height: 135,
+    player: { x: 55, y: H/2, speed: 850 },
+    cpu: { x: W-75, y: H/2, speed: 390 }
+  };
+  const ball = { x: W/2, y: H/2, vx: 0, vy: 0, radius: 15, speed: 590 };
 
-const menuTitle=document.getElementById("menuTitle");
-const menuDescription=document.getElementById("menuDescription");
-const statusText=document.getElementById("status");
+  function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
 
-const GREEN="#76ff24";
-const PINK="#ff35e8";
-const BLUE="#168cff";
-const WHITE="#ffffff";
+  function resetBall(direction = 1) {
+    ball.x = W / 2;
+    ball.y = H / 2;
+    ball.speed = 590;
+    const angle = (Math.random() * 0.48 - 0.24);
+    ball.vx = Math.cos(angle) * ball.speed * direction;
+    ball.vy = Math.sin(angle) * ball.speed;
+    serveDirection = direction;
+  }
 
-let difficulty="easy";
-let running=false;
-let paused=false;
-let finished=false;
+  function resetPositions() {
+    paddle.player.y = H/2;
+    paddle.cpu.y = H/2;
+    cpuTarget = H/2;
+  }
 
-let playerScore=0;
-let cpuScore=0;
-
-const WIN_SCORE=5;
-
-const player={
-    x:55,
-    y:H/2,
-    width:20,
-    height:175,
-    speed:900
-};
-
-const cpu={
-    x:W-75,
-    y:H/2,
-    width:20,
-    height:175,
-    speed:390
-};
-
-const ball={
-    x:W/2,
-    y:H/2,
-    radius:16,
-    vx:0,
-    vy:0,
-    speed:480,
-    maxSpeed:950
-};
-
-const levels={
-    easy:{
-        cpuSpeed:350,
-        reaction:0.075,
-        error:100,
-        ballSpeed:450
-    },
-
-    normal:{
-        cpuSpeed:510,
-        reaction:0.12,
-        error:40,
-        ballSpeed:530
-    },
-
-    hard:{
-        cpuSpeed:690,
-        reaction:0.20,
-        error:10,
-        ballSpeed:590
-    }
-};
-
-let keys={};
-let cpuTarget=H/2;
-let cpuThinkTimer=0;
-let lastTime=0;
-
-// DIFICULTADES
-
-document.querySelectorAll(".difficulties button").forEach(button=>{
-
-    button.addEventListener("click",()=>{
-
-        document.querySelectorAll(".difficulties button")
-            .forEach(b=>b.classList.remove("selected"));
-
-        button.classList.add("selected");
-
-        difficulty=button.dataset.level;
-
-    });
-
-});
-
-// INICIAR PARTIDA
-
-function startGame(){
-
-    playerScore=0;
-    cpuScore=0;
-
-    finished=false;
-    paused=false;
-    running=true;
-
-    player.y=H/2;
-    cpu.y=H/2;
-
-    cpu.speed=levels[difficulty].cpuSpeed;
-
-    resetBall(Math.random()<0.5?1:-1);
-
+  function startGame() {
+    playerScore = 0;
+    cpuScore = 0;
+    gameOver = false;
+    paused = false;
+    running = true;
+    resetPositions();
+    resetBall(Math.random() < 0.5 ? -1 : 1);
     menu.classList.add("hidden");
+    endMenu.classList.add("hidden");
+    pauseBtn.textContent = "Ⅱ PAUSAR";
+    lastTime = performance.now();
+    if (!animationId) animationId = requestAnimationFrame(loop);
+    draw();
+  }
 
-    menuTitle.textContent="PONG";
-    menuTitle.style.color="#72baff";
-    menuTitle.style.textShadow="0 0 15px #168cff";
+  function finishGame(playerWon) {
+    running = false;
+    gameOver = true;
+    document.getElementById("endTitle").textContent = playerWon ? "¡VICTORIA!" : "¡DERROTA!";
+    document.getElementById("endText").textContent = `Resultado final: ${playerScore} - ${cpuScore}`;
+    endMenu.classList.remove("hidden");
+  }
 
-    playButton.textContent="JUGAR";
+  function togglePause() {
+    if (!running || gameOver) return;
+    paused = !paused;
+    pauseBtn.textContent = paused ? "▶ CONTINUAR" : "Ⅱ PAUSAR";
+    if (!paused) {
+      lastTime = performance.now();
+      if (!animationId) animationId = requestAnimationFrame(loop);
+    }
+    draw();
+  }
 
-    pauseButton.textContent="Ⅱ PAUSAR";
+  function movePlayerTo(clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleY = H / rect.height;
+    const y = (clientY - rect.top) * scaleY;
+    paddle.player.y = clamp(y, paddle.height/2 + 12, H - paddle.height/2 - 12);
+  }
 
-    statusText.textContent="PARTIDA EN CURSO";
+  canvas.addEventListener("pointerdown", (event) => {
+    pointerActive = true;
+    canvas.setPointerCapture?.(event.pointerId);
+    movePlayerTo(event.clientY);
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (pointerActive) movePlayerTo(event.clientY);
+  });
+  canvas.addEventListener("pointerup", () => pointerActive = false);
+  canvas.addEventListener("pointercancel", () => pointerActive = false);
 
-    lastTime=performance.now();
+  const keys = new Set();
+  window.addEventListener("keydown", (event) => {
+    if (["ArrowUp","ArrowDown"," "].includes(event.key)) event.preventDefault();
+    keys.add(event.key.toLowerCase());
+    if (event.key === " " && running) togglePause();
+  });
+  window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
+  window.addEventListener("blur", () => keys.clear());
 
-}
+  function update(dt) {
+    const up = keys.has("w") || keys.has("arrowup");
+    const down = keys.has("s") || keys.has("arrowdown");
+    if (up) paddle.player.y -= paddle.player.speed * dt;
+    if (down) paddle.player.y += paddle.player.speed * dt;
+    paddle.player.y = clamp(paddle.player.y, paddle.height/2 + 12, H - paddle.height/2 - 12);
 
-// BOTÓN JUGAR
+    const cfg = settings[difficulty];
+    paddle.cpu.speed = cfg.cpuSpeed;
+    if (Math.random() < cfg.reaction) {
+      cpuTarget = ball.y + (Math.random() - 0.5) * cfg.error;
+    }
+    const cpuDiff = cpuTarget - paddle.cpu.y;
+    paddle.cpu.y += clamp(cpuDiff, -paddle.cpu.speed*dt, paddle.cpu.speed*dt);
+    paddle.cpu.y = clamp(paddle.cpu.y, paddle.height/2 + 12, H - paddle.height/2 - 12);
 
-playButton.addEventListener("click",startGame);
+    ball.x += ball.vx * dt;
+    ball.y += ball.vy * dt;
 
-// BOTÓN REINICIAR
-
-restartButton.addEventListener("click",()=>{
-
-    // Reinicia completamente la partida
-    // incluso si estaba pausada o había terminado.
-
-    startGame();
-
-});
-
-// PELOTA
-
-function resetBall(direction){
-
-    ball.x=W/2;
-    ball.y=H/2;
-
-    ball.speed=levels[difficulty].ballSpeed;
-
-    const angle=(Math.random()*0.65)-0.325;
-
-    ball.vx=direction*ball.speed*Math.cos(angle);
-    ball.vy=ball.speed*Math.sin(angle);
-
-    cpuTarget=H/2;
-    cpuThinkTimer=0;
-
-}
-
-// PUNTUACIÓN
-
-function scorePoint(side){
-
-    if(side==="player"){
-        playerScore++;
-    }else{
-        cpuScore++;
+    if (ball.y - ball.radius < 8) {
+      ball.y = ball.radius + 8;
+      ball.vy = Math.abs(ball.vy);
+    } else if (ball.y + ball.radius > H - 8) {
+      ball.y = H - ball.radius - 8;
+      ball.vy = -Math.abs(ball.vy);
     }
 
-    if(playerScore>=WIN_SCORE||cpuScore>=WIN_SCORE){
-
-        finishGame();
-        return;
-
+    // Colisión con la pala del jugador.
+    if (ball.vx < 0 &&
+        ball.x - ball.radius <= paddle.player.x + paddle.width &&
+        ball.x > paddle.player.x &&
+        Math.abs(ball.y - paddle.player.y) <= paddle.height/2 + ball.radius) {
+      ball.x = paddle.player.x + paddle.width + ball.radius;
+      bounceFromPaddle(paddle.player, 1);
     }
 
-    resetBall(side==="player"?-1:1);
-
-}
-
-// FINAL
-
-function finishGame(){
-
-    running=false;
-    finished=true;
-
-    menu.classList.remove("hidden");
-
-    if(playerScore>=WIN_SCORE){
-
-        menuTitle.textContent="¡VICTORIA!";
-        menuTitle.style.color=GREEN;
-        menuTitle.style.textShadow="0 0 25px #76ff24";
-
-        menuDescription.textContent="HAS DERROTADO A LA CPU";
-
-    }else{
-
-        menuTitle.textContent="DERROTA";
-        menuTitle.style.color=PINK;
-        menuTitle.style.textShadow="0 0 25px #ff35e8";
-
-        menuDescription.textContent="LA CPU HA GANADO";
-
+    // Colisión con la pala de la CPU.
+    if (ball.vx > 0 &&
+        ball.x + ball.radius >= paddle.cpu.x &&
+        ball.x < paddle.cpu.x + paddle.width &&
+        Math.abs(ball.y - paddle.cpu.y) <= paddle.height/2 + ball.radius) {
+      ball.x = paddle.cpu.x - ball.radius;
+      bounceFromPaddle(paddle.cpu, -1);
     }
 
-    playButton.textContent="JUGAR OTRA VEZ";
-
-    statusText.textContent="PARTIDA FINALIZADA";
-
-}
-
-// PAUSA
-
-pauseButton.addEventListener("click",()=>{
-
-    if(!running&&!paused)return;
-
-    paused=!paused;
-
-    if(paused){
-
-        pauseButton.textContent="▶ CONTINUAR";
-        statusText.textContent="PARTIDA PAUSADA";
-
-    }else{
-
-        pauseButton.textContent="Ⅱ PAUSAR";
-        statusText.textContent="PARTIDA EN CURSO";
-
-        lastTime=performance.now();
-
+    if (ball.x + ball.radius < 0) {
+      cpuScore++;
+      scorePoint(-1);
+    } else if (ball.x - ball.radius > W) {
+      playerScore++;
+      scorePoint(1);
     }
+  }
 
-});
+  function bounceFromPaddle(which, direction) {
+    const relative = clamp((ball.y - which.y) / (paddle.height/2), -1, 1);
+    const maxAngle = Math.PI * 0.37;
+    const angle = relative * maxAngle;
+    ball.speed = Math.min(ball.speed + 24, 900);
+    ball.vx = Math.cos(angle) * ball.speed * direction;
+    ball.vy = Math.sin(angle) * ball.speed;
+  }
 
-// TECLADO
-
-window.addEventListener("keydown",e=>{
-
-    keys[e.key.toLowerCase()]=true;
-
-    if(["ArrowUp","ArrowDown"," "].includes(e.key)){
-        e.preventDefault();
+  function scorePoint(nextDirection) {
+    if (playerScore >= 5 || cpuScore >= 5) {
+      finishGame(playerScore >= 5);
+      draw();
+      return;
     }
-
-    if(e.key==="Escape"&&running){
-        pauseButton.click();
-    }
-
-});
-
-window.addEventListener("keyup",e=>{
-    keys[e.key.toLowerCase()]=false;
-});
-
-// CONTROLES TÁCTILES
-
-function movePlayer(e){
-
-    const rect=canvas.getBoundingClientRect();
-
-    const y=(e.clientY-rect.top)*(H/rect.height);
-
-    player.y=Math.max(
-        player.height/2+12,
-        Math.min(H-player.height/2-12,y)
-    );
-
-}
-
-canvas.addEventListener("pointerdown",e=>{
-
-    canvas.setPointerCapture(e.pointerId);
-    movePlayer(e);
-
-});
-
-canvas.addEventListener("pointermove",e=>{
-
-    if(e.buttons>0||e.pointerType==="touch"){
-        movePlayer(e);
-    }
-
-});
-
-// COLISIONES
-
-function collision(paddle){
-
-    return(
-
-        ball.x-ball.radius<paddle.x+paddle.width&&
-        ball.x+ball.radius>paddle.x&&
-
-        ball.y+ball.radius>paddle.y-paddle.height/2&&
-        ball.y-ball.radius<paddle.y+paddle.height/2
-
-    );
-
-}
-
-function bouncePaddle(paddle,direction){
-
-    const difference=(ball.y-paddle.y)/(paddle.height/2);
-
-    const angle=difference*0.95;
-
-    ball.speed=Math.min(ball.speed*1.045,ball.maxSpeed);
-
-    ball.vx=direction*ball.speed*Math.cos(angle);
-    ball.vy=ball.speed*Math.sin(angle);
-
-    if(direction>0){
-        ball.x=paddle.x+paddle.width+ball.radius;
-    }else{
-        ball.x=paddle.x-ball.radius;
-    }
-
-}
-
-// CPU
-
-function updateCPU(dt){
-
-    const settings=levels[difficulty];
-
-    cpuThinkTimer-=dt;
-
-    if(cpuThinkTimer<=0){
-
-        cpuThinkTimer=settings.reaction;
-
-        if(ball.vx>0){
-
-            let prediction=ball.y;
-
-            const distance=cpu.x-ball.x;
-            const time=distance/Math.max(100,ball.vx);
-
-            prediction+=ball.vy*time;
-
-            const range=H-ball.radius*2;
-
-            let relative=(prediction-ball.radius)%(range*2);
-
-            if(relative<0)relative+=range*2;
-
-            if(relative>range){
-                relative=range*2-relative;
-            }
-
-            prediction=relative+ball.radius;
-
-            cpuTarget=prediction+
-                (Math.random()-0.5)*settings.error;
-
-        }else{
-
-            cpuTarget=H/2+
-                (Math.random()-0.5)*settings.error*0.6;
-
-        }
-
-    }
-
-    const difference=cpuTarget-cpu.y;
-
-    cpu.y+=Math.sign(difference)*
-        Math.min(Math.abs(difference),cpu.speed*dt);
-
-    cpu.y=Math.max(
-        cpu.height/2+12,
-        Math.min(H-cpu.height/2-12,cpu.y)
-    );
-
-}
-
-// ACTUALIZACIÓN
-
-function update(dt){
-
-    if(!running||paused)return;
-
-    let movement=0;
-
-    if(keys["w"]||keys["arrowup"])movement-=1;
-    if(keys["s"]||keys["arrowdown"])movement+=1;
-
-    player.y+=movement*player.speed*dt;
-
-    player.y=Math.max(
-        player.height/2+12,
-        Math.min(H-player.height/2-12,player.y)
-    );
-
-    updateCPU(dt);
-
-    ball.x+=ball.vx*dt;
-    ball.y+=ball.vy*dt;
-
-    // PARED SUPERIOR
-
-    if(ball.y-ball.radius<=12){
-
-        ball.y=12+ball.radius;
-        ball.vy=Math.abs(ball.vy);
-
-    }
-
-    // PARED INFERIOR
-
-    if(ball.y+ball.radius>=H-12){
-
-        ball.y=H-12-ball.radius;
-        ball.vy=-Math.abs(ball.vy);
-
-    }
-
-    // PALA VERDE
-
-    if(ball.vx<0&&collision(player)){
-        bouncePaddle(player,1);
-    }
-
-    // PALA ROSA
-
-    if(ball.vx>0&&collision(cpu)){
-        bouncePaddle(cpu,-1);
-    }
-
-    // PUNTOS
-
-    if(ball.x<-ball.radius){
-        scorePoint("cpu");
-    }
-
-    if(ball.x>W+ball.radius){
-        scorePoint("player");
-    }
-
-}
-
-// DIBUJO NEÓN
-
-function glowRect(x,y,w,h,color,glow=25){
-
-    ctx.save();
-
-    ctx.shadowColor=color;
-    ctx.shadowBlur=glow;
-    ctx.fillStyle=color;
-
-    ctx.beginPath();
-    ctx.roundRect(x,y,w,h,7);
-    ctx.fill();
-
-    ctx.restore();
-
-}
-
-// PELOTA PERFECTAMENTE CIRCULAR
-
-function drawBall(x,y,radius){
-
-    ctx.save();
-
-    // Halo exterior circular
-
-    const halo=ctx.createRadialGradient(
-        x,y,0,
-        x,y,radius*3.5
-    );
-
-    halo.addColorStop(0,"rgba(255,255,255,.55)");
-    halo.addColorStop(.35,"rgba(255,255,255,.18)");
-    halo.addColorStop(1,"rgba(255,255,255,0)");
-
-    ctx.fillStyle=halo;
-
-    ctx.beginPath();
-    ctx.arc(x,y,radius*3.5,0,Math.PI*2);
-    ctx.fill();
-
-    // Círculo principal
-
-    ctx.shadowColor=WHITE;
-    ctx.shadowBlur=25;
-    ctx.fillStyle=WHITE;
-
-    ctx.beginPath();
-    ctx.arc(x,y,radius,0,Math.PI*2);
-    ctx.fill();
-
-    ctx.restore();
-
-}
-
-// CAMPO
-
-function drawField(){
-
-    const gradient=ctx.createLinearGradient(0,0,0,H);
-
-    gradient.addColorStop(0,"#020b20");
-    gradient.addColorStop(.5,"#03132b");
-    gradient.addColorStop(1,"#02091b");
-
-    ctx.fillStyle=gradient;
+    resetBall(nextDirection);
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    const bg = ctx.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,"#07152e");
+    bg.addColorStop(.5,"#050d20");
+    bg.addColorStop(1,"#081832");
+    ctx.fillStyle = bg;
     ctx.fillRect(0,0,W,H);
 
-    // BORDE AZUL
+    // Brillo ambiental.
+    const glow = ctx.createRadialGradient(W/2,H/2,20,W/2,H/2,620);
+    glow.addColorStop(0,"rgba(22,91,175,.12)");
+    glow.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0,0,W,H);
 
+    // Borde del campo.
     ctx.save();
+    ctx.strokeStyle = "rgba(54,151,255,.9)";
+    ctx.lineWidth = 3;
+    ctx.shadowColor = "#258cff";
+    ctx.shadowBlur = 18;
+    ctx.strokeRect(8,8,W-16,H-16);
+    ctx.restore();
 
-    ctx.strokeStyle=BLUE;
-    ctx.lineWidth=6;
-    ctx.shadowColor=BLUE;
-    ctx.shadowBlur=22;
-
+    // Línea central discontinua.
+    ctx.save();
+    ctx.setLineDash([17,19]);
+    ctx.strokeStyle = "rgba(110,166,225,.55)";
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.roundRect(16,16,W-32,H-32,12);
+    ctx.moveTo(W/2,12);
+    ctx.lineTo(W/2,H-12);
     ctx.stroke();
-
     ctx.restore();
 
-    // LÍNEA DIVISORIA CENTRAL
-
-    for(let y=30;y<H-30;y+=72){
-
-        glowRect(
-            W/2-4,
-            y,
-            8,
-            31,
-            BLUE,
-            14
-        );
-
-    }
-
-    // MARCADOR INTEGRADO EN EL CAMPO
-
+    // Marcador integrado en el terreno de juego.
     ctx.save();
-
-    ctx.textAlign="center";
-    ctx.textBaseline="middle";
-    ctx.font="bold 245px Arial";
-
-    ctx.shadowBlur=30;
-
-    ctx.shadowColor=GREEN;
-    ctx.fillStyle=GREEN;
-
-    ctx.fillText(playerScore,W*.31,160);
-
-    ctx.shadowColor=PINK;
-    ctx.fillStyle=PINK;
-
-    ctx.fillText(cpuScore,W*.69,160);
-
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "900 190px Arial";
+    ctx.fillStyle = "rgba(218,237,255,.12)";
+    ctx.shadowColor = "rgba(40,140,255,.35)";
+    ctx.shadowBlur = 22;
+    ctx.fillText(String(playerScore), W/2-105, 145);
+    ctx.fillText(String(cpuScore), W/2+105, 145);
     ctx.restore();
 
-    // DOS PUNTOS CENTRALES
+    // Palas.
+    drawPaddle(paddle.player.x,paddle.player.y,"#76ff24");
+    drawPaddle(paddle.cpu.x,paddle.cpu.y,"#ff35e8");
 
+    // Pelota circular.
     ctx.save();
-
-    ctx.fillStyle=BLUE;
-    ctx.shadowColor=BLUE;
-    ctx.shadowBlur=15;
-
-    ctx.fillRect(W/2-12,118,24,24);
-    ctx.fillRect(W/2-12,188,24,24);
-
+    ctx.beginPath();
+    ctx.arc(ball.x,ball.y,ball.radius,0,Math.PI*2);
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "#ffffff";
+    ctx.shadowBlur = 24;
+    ctx.fill();
     ctx.restore();
 
-}
-
-// DIBUJAR TODO
-
-function drawGame(){
-
-    drawField();
-
-    // PALA VERDE MÁS LARGA
-
-    glowRect(
-        player.x,
-        player.y-player.height/2,
-        player.width,
-        player.height,
-        GREEN,
-        28
-    );
-
-    // PALA ROSA MÁS LARGA
-
-    glowRect(
-        cpu.x,
-        cpu.y-cpu.height/2,
-        cpu.width,
-        cpu.height,
-        PINK,
-        28
-    );
-
-    // PELOTA REDONDA
-
-    drawBall(
-        ball.x,
-        ball.y,
-        ball.radius
-    );
-
-    // PAUSA
-
-    if(paused){
-
-        ctx.fillStyle="rgba(0,0,0,.4)";
-        ctx.fillRect(0,0,W,H);
-
-        ctx.font="bold 65px Arial";
-        ctx.textAlign="center";
-        ctx.fillStyle=WHITE;
-
-        ctx.fillText("PAUSA",W/2,H/2);
-
+    if (paused && running) {
+      ctx.fillStyle = "rgba(0,0,0,.42)";
+      ctx.fillRect(0,0,W,H);
+      ctx.fillStyle = "#fff";
+      ctx.textAlign = "center";
+      ctx.font = "900 66px Arial";
+      ctx.shadowColor = "#258cff";
+      ctx.shadowBlur = 20;
+      ctx.fillText("PAUSA",W/2,H/2);
     }
+  }
 
-}
+  function drawPaddle(x,y,color) {
+    ctx.save();
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 25;
+    ctx.fillStyle = color;
+    const radius = 8;
+    const top = y - paddle.height/2;
+    ctx.beginPath();
+    ctx.roundRect(x,top,paddle.width,paddle.height,radius);
+    ctx.fill();
+    ctx.restore();
+  }
 
-// BUCLE PRINCIPAL
-
-function loop(timestamp){
-
-    const dt=Math.min((timestamp-lastTime)/1000,.035);
-
-    lastTime=timestamp;
-
+  function loop(now) {
+    animationId = 0;
+    if (!running || paused) { draw(); return; }
+    const dt = Math.min((now-lastTime)/1000,0.025);
+    lastTime = now;
     update(dt);
-    drawGame();
+    draw();
+    if (running && !paused) animationId = requestAnimationFrame(loop);
+  }
 
-    requestAnimationFrame(loop);
+  difficultyButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      difficulty = button.dataset.difficulty;
+      difficultyButtons.forEach(b => b.classList.toggle("selected", b === button));
+    });
+  });
+  playBtn.addEventListener("click", startGame);
+  againBtn.addEventListener("click", startGame);
+  restartBtn.addEventListener("click", startGame);
+  pauseBtn.addEventListener("click", togglePause);
 
-}
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        await app.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (error) {
+      fullscreenBtn.textContent = "PANTALLA COMPLETA NO DISPONIBLE";
+    }
+  }
+  fullscreenBtn.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", () => {
+    const isFullscreen = document.fullscreenElement === app;
+    fullscreenBtn.textContent = isFullscreen ? "⛶ SALIR DE PANTALLA COMPLETA" : "⛶ PANTALLA COMPLETA";
+    fullscreenBtn.setAttribute("aria-label", isFullscreen ? "Salir de pantalla completa" : "Entrar en pantalla completa");
+  });
 
-// PREPARACIÓN
-
-player.y=H/2;
-cpu.y=H/2;
-
-ball.x=W/2;
-ball.y=H/2;
-
-drawGame();
-
-requestAnimationFrame(timestamp=>{
-
-    lastTime=timestamp;
-    loop(timestamp);
-
-});
-
+  // Pantalla inicial.
+  resetBall(1);
+  draw();
+})();
 </script>
 </body>
 </html>
