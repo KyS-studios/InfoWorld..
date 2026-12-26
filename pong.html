@@ -188,9 +188,11 @@ kbd {
 
 <script>
 const canvas = document.getElementById("pongCanvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas.getContext("2d", { alpha: false });
 const W = canvas.width;
 const H = canvas.height;
+let fondoCanvas = null;
+let bolaSprite = null;
 
 const puntos1Elemento = document.getElementById("puntos1");
 const puntos2Elemento = document.getElementById("puntos2");
@@ -545,92 +547,164 @@ function dibujarRectRedondeado(x, y, w, h, r) {
   ctx.fill();
 }
 
-function dibujarCampo() {
-  ctx.clearRect(0, 0, W, H);
+function crearFondo() {
+  fondoCanvas = document.createElement("canvas");
+  fondoCanvas.width = W;
+  fondoCanvas.height = H;
+  const g = fondoCanvas.getContext("2d");
 
-  const gradiente = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.7);
-  gradiente.addColorStop(0, "#0d2a58");
-  gradiente.addColorStop(1, "#061329");
-  ctx.fillStyle = gradiente;
-  ctx.fillRect(0, 0, W, H);
+  const gradiente = g.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.72);
+  gradiente.addColorStop(0, "#102f62");
+  gradiente.addColorStop(0.55, "#0a2047");
+  gradiente.addColorStop(1, "#040d1d");
+  g.fillStyle = gradiente;
+  g.fillRect(0, 0, W, H);
 
-  ctx.save();
-  ctx.strokeStyle = "rgba(255,255,255,.28)";
-  ctx.lineWidth = 2;
-  ctx.setLineDash([12, 12]);
-  ctx.beginPath();
-  if (orientacion === "horizontal") {
-    ctx.moveTo(W / 2, 0);
-    ctx.lineTo(W / 2, H);
-  } else {
-    ctx.moveTo(0, H / 2);
-    ctx.lineTo(W, H / 2);
+  g.strokeStyle = "rgba(96,155,255,.055)";
+  g.lineWidth = 1;
+  for (let x = 0; x <= W; x += 45) {
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
   }
-  ctx.stroke();
-  ctx.setLineDash([]);
+  for (let y = 0; y <= H; y += 45) {
+    g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+  }
 
-  ctx.beginPath();
-  ctx.arc(W / 2, H / 2, 62, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(255,255,255,.11)";
-  ctx.stroke();
+  const zona1 = orientacion === "horizontal"
+    ? g.createLinearGradient(0, 0, 105, 0)
+    : g.createLinearGradient(0, H, 0, H - 105);
+  zona1.addColorStop(0, "rgba(69,217,255,.13)");
+  zona1.addColorStop(1, "rgba(69,217,255,0)");
+  g.fillStyle = zona1;
+  if (orientacion === "horizontal") g.fillRect(0, 0, 105, H);
+  else g.fillRect(0, H - 105, W, 105);
 
-  ctx.beginPath();
-  ctx.arc(W / 2, H / 2, 4, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(255,255,255,.2)";
-  ctx.fill();
-  ctx.restore();
+  const zona2 = orientacion === "horizontal"
+    ? g.createLinearGradient(W, 0, W - 105, 0)
+    : g.createLinearGradient(0, 0, 0, 105);
+  zona2.addColorStop(0, "rgba(255,107,145,.13)");
+  zona2.addColorStop(1, "rgba(255,107,145,0)");
+  g.fillStyle = zona2;
+  if (orientacion === "horizontal") g.fillRect(W - 105, 0, 105, H);
+  else g.fillRect(0, 0, W, 105);
 
-  for (const t of estela) {
+  g.save();
+  g.strokeStyle = "rgba(180,210,255,.28)";
+  g.lineWidth = 2;
+  g.setLineDash([13, 13]);
+  g.beginPath();
+  if (orientacion === "horizontal") {
+    g.moveTo(W / 2, 0); g.lineTo(W / 2, H);
+  } else {
+    g.moveTo(0, H / 2); g.lineTo(W, H / 2);
+  }
+  g.stroke();
+  g.setLineDash([]);
+  g.beginPath();
+  g.arc(W / 2, H / 2, 62, 0, Math.PI * 2);
+  g.strokeStyle = "rgba(180,210,255,.12)";
+  g.stroke();
+  g.beginPath();
+  g.arc(W / 2, H / 2, 4, 0, Math.PI * 2);
+  g.fillStyle = "rgba(210,230,255,.25)";
+  g.fill();
+  g.restore();
+
+  const vineta = g.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, W * 0.72);
+  vineta.addColorStop(0, "rgba(0,0,0,0)");
+  vineta.addColorStop(1, "rgba(0,0,0,.42)");
+  g.fillStyle = vineta;
+  g.fillRect(0, 0, W, H);
+}
+
+function crearSpriteBola() {
+  const S = 64;
+  bolaSprite = document.createElement("canvas");
+  bolaSprite.width = S;
+  bolaSprite.height = S;
+  const g = bolaSprite.getContext("2d");
+  const gradiente = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  gradiente.addColorStop(0, "rgba(255,255,255,1)");
+  gradiente.addColorStop(0.28, "rgba(255,255,255,1)");
+  gradiente.addColorStop(0.34, "rgba(130,245,255,1)");
+  gradiente.addColorStop(0.48, "rgba(0,229,255,.48)");
+  gradiente.addColorStop(0.72, "rgba(0,175,255,.13)");
+  gradiente.addColorStop(1, "rgba(0,140,255,0)");
+  g.fillStyle = gradiente;
+  g.fillRect(0, 0, S, S);
+}
+
+function dibujarPalaNeon(pala, color, esCPU) {
+  ctx.save();
+  ctx.globalAlpha = 0.13;
+  ctx.fillStyle = color;
+  dibujarRectRedondeado(pala.x - 6, pala.y - 6, pala.w + 12, pala.h + 12, 13);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = color;
+  dibujarRectRedondeado(pala.x, pala.y, pala.w, pala.h, 7);
+  ctx.fillStyle = "rgba(255,255,255,.62)";
+  if (orientacion === "horizontal") {
+    dibujarRectRedondeado(pala.x + 2.5, pala.y + 4, 2.5, pala.h - 8, 2);
+  } else {
+    dibujarRectRedondeado(pala.x + 4, pala.y + 2.5, pala.w - 8, 2.5, 2);
+  }
+  if (esCPU) {
+    ctx.globalAlpha = .75;
+    ctx.fillStyle = "#ffe0a3";
     ctx.beginPath();
-    ctx.arc(t.x, t.y, bola.r * t.vida, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(0,229,255,${0.12 * t.vida})`;
+    ctx.arc(pala.x + pala.w / 2, pala.y + pala.h / 2, 2.4, 0, Math.PI * 2);
     ctx.fill();
   }
-
-  ctx.save();
-  ctx.shadowColor = "#45d9ff";
-  ctx.shadowBlur = 18;
-  ctx.fillStyle = "#45d9ff";
-  dibujarRectRedondeado(p1.x, p1.y, p1.w, p1.h, 7);
-
-  ctx.shadowColor = modo === "1p" ? "#ffb35c" : "#ff6b91";
-  ctx.fillStyle = modo === "1p" ? "#ffb35c" : "#ff6b91";
-  dibujarRectRedondeado(p2.x, p2.y, p2.w, p2.h, 7);
   ctx.restore();
+}
+
+function dibujarCampo() {
+  ctx.drawImage(fondoCanvas, 0, 0);
+
+  if (estela.length) {
+    for (let i = 0; i < estela.length; i++) {
+      const t = estela[i];
+      const alpha = t.vida * 0.13;
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, bola.r * (0.35 + t.vida * 0.55), 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,229,255," + alpha + ")";
+      ctx.fill();
+    }
+  }
+
+  dibujarPalaNeon(p1, "#45d9ff", false);
+  dibujarPalaNeon(p2, modo === "1p" ? "#ffb35c" : "#ff6b91", modo === "1p");
 
   for (const p of particulas) {
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 2.8 * p.vida, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(${p.color},${p.vida * 0.7})`;
-    ctx.fill();
+    ctx.globalAlpha = p.vida * 0.8;
+    ctx.fillStyle = "rgb(" + p.color + ")";
+    const lado = 2.3 + p.vida * 1.7;
+    ctx.fillRect(p.x - lado / 2, p.y - lado / 2, lado, lado);
   }
+  ctx.globalAlpha = 1;
 
-  ctx.save();
+  ctx.drawImage(bolaSprite, bola.x - 32, bola.y - 32, 64, 64);
   ctx.beginPath();
-  ctx.arc(bola.x, bola.y, bola.r, 0, Math.PI * 2);
+  ctx.arc(bola.x, bola.y, 4.2, 0, Math.PI * 2);
   ctx.fillStyle = "#ffffff";
-  ctx.shadowColor = "#00e5ff";
-  ctx.shadowBlur = 22;
   ctx.fill();
-  ctx.restore();
 
   ctx.save();
-  ctx.font = "900 94px Arial";
+  ctx.font = "900 108px Arial";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "rgba(255,255,255,.035)";
+  ctx.fillStyle = "rgba(210,230,255,.045)";
   if (orientacion === "horizontal") {
-    ctx.fillText(puntos1, W * 0.36, H / 2);
-    ctx.fillText(puntos2, W * 0.64, H / 2);
+    ctx.fillText(puntos1, W * 0.35, H / 2);
+    ctx.fillText(puntos2, W * 0.65, H / 2);
   } else {
-    ctx.fillText(puntos1, W / 2, H * 0.68);
-    ctx.fillText(puntos2, W / 2, H * 0.32);
+    ctx.fillText(puntos1, W / 2, H * 0.67);
+    ctx.fillText(puntos2, W / 2, H * 0.33);
   }
   ctx.restore();
 }
 
 function bucle(tiempo) {
-  const dt = Math.min((tiempo - ultimoTiempo) / 16.6667, 2.4);
+  const dt = Math.min((tiempo - ultimoTiempo) / 16.6667, 2.0);
   ultimoTiempo = tiempo;
 
   if (estado === "playing") {
@@ -656,6 +730,7 @@ function cambiarOrientacion(nuevaOrientacion) {
 
 function reiniciarDesdeAjustes() {
   estado = "idle";
+  crearFondo();
   puntos1 = 0;
   puntos2 = 0;
   inicializarPalas();
@@ -763,6 +838,8 @@ botonPantalla.addEventListener("click", async function() {
   }
 });
 
+crearFondo();
+crearSpriteBola();
 inicializarPalas();
 reiniciarBola();
 actualizarMarcador();
